@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\TelegramUser;
 use App\Services\BotBrain;
 use App\Services\InquiryNotifier;
+use App\Support\SetupCodes;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -335,7 +336,7 @@ class BotHandler
             $this->say($result['text'], ['inline_keyboard' => $buttons]);
             // Send the setting barcodes of the best match right away — they are the actual fix.
             if ($best = $articles->first()) {
-                $this->sendArticleMedia($best, onlyBarcodes: true);
+                $this->sendArticleMedia($best, onlyBarcodes: true, question: $text);
             }
         } elseif ($articles->isNotEmpty()) {
             $this->say(__('bot.kb_found'), ['inline_keyboard' => $buttons]);
@@ -358,17 +359,25 @@ class BotHandler
         $locale = $this->user->locale ?? 'uz';
         $body = trim(html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</li>'], "\n", $article->getTranslation('answer', $locale, true)))));
         $this->say('📘 ' . $article->getTranslation('title', $locale, true) . ($body !== '' ? "\n\n{$body}" : ''));
-        $this->sendArticleMedia($article);
+        $this->sendArticleMedia($article, question: $this->user->state_data['last_question'] ?? null);
     }
 
-    private function sendArticleMedia(KnowledgeArticle $article, bool $onlyBarcodes = false): void
+    private function sendArticleMedia(KnowledgeArticle $article, bool $onlyBarcodes = false, ?string $question = null): void
     {
         $barcodes = $article->getMedia('barcodes');
+        // Setup guides carry dozens of setting codes: send only the ones the question is about.
+        $isGuide = SetupCodes::isGrouped($barcodes);
+        if ($isGuide) {
+            $barcodes = SetupCodes::pick($barcodes, $question);
+        }
         if ($barcodes->isNotEmpty()) {
             $this->say(__('bot.kb_barcodes'));
             foreach ($barcodes->take(10) as $m) {
                 $this->tg->sendPhoto($this->chatId, $m->getPath(), $m->getCustomProperty('caption') ?: $m->name);
             }
+        }
+        if ($isGuide) {
+            $this->say(__('bot.kb_all_codes', ['url' => route('support.show', $article->slug)]));
         }
         if (! $onlyBarcodes) {
             foreach ($article->getMedia('manuals')->take(5) as $m) {

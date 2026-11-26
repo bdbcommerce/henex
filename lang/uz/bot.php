@@ -37,6 +37,7 @@ return [
     'kb_found'        => 'Bilimlar bazasidan topildi:',
     'kb_none'         => "Afsuski, bu savolga tayyor javob topilmadi. Savolni menejerga yuborishingiz mumkin.",
     'kb_barcodes'     => "Ushbu sozlash shtrix-kodlarini skaner bilan o'qing:",
+    'kb_all_codes'    => 'Ushbu skaner uchun barcha sozlash kodlari: :url',
     'send_to_manager' => '👨‍💼 Menejerga yuborish',
     'forwarded'       => "✅ Savolingiz menejerga yuborildi (№:id). Tez orada javob beramiz.",
     'more_details'    => '📄 Batafsil: :title',

@@ -13,7 +13,7 @@
     "@@type": "Organization",
     "name": "Henex Uzbekistan",
     "url": "{{ url('/') }}",
-    "logo": "{{ asset('images/logo.png') }}",
+    "logo": "{{ asset('images/henex-logo.png') }}",
     "description": "{{ __('site.about.meta_description') }}",
     "address": {
         "@@type": "PostalAddress",
@@ -37,7 +37,7 @@
 <section class="bg-neutral-950 text-white py-16">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
         <x-site.breadcrumb :items="[
-            [__('site.nav.home'), LaravelLocalization::getLocalizedURL(app()->getLocale(), route('home'))],
+            [__('site.nav.home'), route('home')],
             [__('site.nav.about'), null],
         ]" dark />
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mt-6">
@@ -95,9 +95,7 @@
                      class="rounded-xl w-full object-cover">
                 {{-- Fallback placeholder --}}
                 <div class="text-center py-12 text-gray-300">
-                    <svg class="w-20 h-20 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                    </svg>
+                    <x-site.icon name="building" class="w-20 h-20 mx-auto mb-3" />
                     <p class="text-sm">Henex Uzbekistan Office</p>
                 </div>
             </div>
@@ -114,16 +112,14 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             @foreach([
-                ['icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', 'color' => 'brand', 'key' => 'official'],
-                ['icon' => 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'color' => 'blue-600', 'key' => 'warranty'],
-                ['icon' => 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z', 'color' => 'green-600', 'key' => 'support'],
-                ['icon' => 'M13 10V3L4 14h7v7l9-11h-7z', 'color' => 'purple-600', 'key' => 'delivery'],
+                ['icon' => 'shield', 'key' => 'official'],
+                ['icon' => 'warranty', 'key' => 'warranty'],
+                ['icon' => 'support', 'key' => 'support'],
+                ['icon' => 'truck', 'key' => 'delivery'],
             ] as $pillar)
             <div class="bg-white rounded-2xl p-7 shadow-sm border border-gray-200 text-center">
-                <div class="w-14 h-14 bg-{{ $pillar['color'] }}/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
-                    <svg class="w-7 h-7 text-{{ $pillar['color'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $pillar['icon'] }}"/>
-                    </svg>
+                <div class="w-14 h-14 bg-surface text-ink rounded-2xl flex items-center justify-center mx-auto mb-5">
+                    <x-site.icon :name="$pillar['icon']" class="w-7 h-7" />
                 </div>
                 <h3 class="font-bold text-neutral-950 text-lg mb-2">{{ __('site.why.' . $pillar['key'] . '_title') }}</h3>
                 <p class="text-gray-500 text-sm leading-relaxed">{{ __('site.why.' . $pillar['key'] . '_desc') }}</p>
@@ -143,9 +139,7 @@
             <a href="https://www.henex.cn" target="_blank" rel="noopener"
                class="inline-flex items-center gap-2 text-brand font-bold hover:underline">
                 www.henex.cn
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                </svg>
+                <x-site.icon name="external" class="w-4 h-4" />
             </a>
         </div>
     </div>
@@ -181,11 +175,11 @@
         <h2 class="text-3xl font-extrabold mb-3">{{ __('site.about.cta_title') }}</h2>
         <p class="text-gray-400 text-lg mb-8 max-w-xl mx-auto">{{ __('site.about.cta_subtitle') }}</p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="{{ LaravelLocalization::getLocalizedURL(app()->getLocale(), route('products.index')) }}"
+            <a href="{{ route('products.index') }}"
                class="bg-brand hover:bg-brand-dark text-white font-bold py-4 px-8 rounded-xl transition text-lg">
                 {{ __('site.about.cta_products') }}
             </a>
-            <a href="{{ LaravelLocalization::getLocalizedURL(app()->getLocale(), route('contact')) }}"
+            <a href="{{ route('contact') }}"
                class="border-2 border-white hover:bg-white hover:text-neutral-950 text-white font-bold py-4 px-8 rounded-xl transition text-lg">
                 {{ __('site.nav.contact') }}
             </a>

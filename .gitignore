@@ -24,7 +24,10 @@
 /storage/*.key
 /storage/pail
 /vendor
-/database/seeders/media
+/database/seeders/media/*
+!/database/seeders/media/logo
+!/database/seeders/media/manuals
+!/database/seeders/media/setup-codes
 _ide_helper.php
 Homestead.json
 Homestead.yaml

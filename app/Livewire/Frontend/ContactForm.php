@@ -2,6 +2,7 @@
 namespace App\Livewire\Frontend;
 use App\Models\Inquiry;
 use App\Models\Product;
+use App\Services\InquiryNotifier;
 use Livewire\Component;
 class ContactForm extends Component
 {
@@ -28,7 +29,7 @@ class ContactForm extends Component
     public function submit(): void
     {
         $this->validate();
-        Inquiry::create([
+        $inquiry = Inquiry::create([
             'name'       => $this->name,
             'company'    => $this->company ?: null,
             'phone'      => $this->phone,
@@ -37,6 +38,7 @@ class ContactForm extends Component
             'message'    => $this->message ?: null,
             'locale'     => app()->getLocale(),
         ]);
+        dispatch(fn () => app(InquiryNotifier::class)->notify($inquiry))->afterResponse();
         $this->reset(['name','company','phone','email','message','product_id']);
         $this->sent = true;
     }

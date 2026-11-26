@@ -1,7 +1,7 @@
 {
-  "_fonts-Bh7b8RBj.css": {
-    "file": "assets/fonts-Bh7b8RBj.css",
-    "src": "_fonts-Bh7b8RBj.css"
+  "_fonts-CXioUzxe.css": {
+    "file": "assets/fonts-CXioUzxe.css",
+    "src": "_fonts-CXioUzxe.css"
   },
   "_inter-400-normal-77YHD8bZ.woff": {
     "file": "assets/inter-400-normal-77YHD8bZ.woff",
@@ -227,8 +227,112 @@
     "file": "assets/inter-700-normal-qfdV9bQt.woff2",
     "src": "_inter-700-normal-qfdV9bQt.woff2"
   },
+  "_inter-800-normal-B--PVpEC.woff2": {
+    "file": "assets/inter-800-normal-B--PVpEC.woff2",
+    "src": "_inter-800-normal-B--PVpEC.woff2"
+  },
+  "_inter-800-normal-BOMpwxm3.woff": {
+    "file": "assets/inter-800-normal-BOMpwxm3.woff",
+    "src": "_inter-800-normal-BOMpwxm3.woff"
+  },
+  "_inter-800-normal-BU00tryP.woff": {
+    "file": "assets/inter-800-normal-BU00tryP.woff",
+    "src": "_inter-800-normal-BU00tryP.woff"
+  },
+  "_inter-800-normal-BYj_oED-.woff2": {
+    "file": "assets/inter-800-normal-BYj_oED-.woff2",
+    "src": "_inter-800-normal-BYj_oED-.woff2"
+  },
+  "_inter-800-normal-BZOjs1Xv.woff2": {
+    "file": "assets/inter-800-normal-BZOjs1Xv.woff2",
+    "src": "_inter-800-normal-BZOjs1Xv.woff2"
+  },
+  "_inter-800-normal-C7MGvYyJ.woff2": {
+    "file": "assets/inter-800-normal-C7MGvYyJ.woff2",
+    "src": "_inter-800-normal-C7MGvYyJ.woff2"
+  },
+  "_inter-800-normal-CCHyn08d.woff": {
+    "file": "assets/inter-800-normal-CCHyn08d.woff",
+    "src": "_inter-800-normal-CCHyn08d.woff"
+  },
+  "_inter-800-normal-CLIouy3y.woff2": {
+    "file": "assets/inter-800-normal-CLIouy3y.woff2",
+    "src": "_inter-800-normal-CLIouy3y.woff2"
+  },
+  "_inter-800-normal-Ca-gJeZY.woff": {
+    "file": "assets/inter-800-normal-Ca-gJeZY.woff",
+    "src": "_inter-800-normal-Ca-gJeZY.woff"
+  },
+  "_inter-800-normal-Cm7tD1pz.woff2": {
+    "file": "assets/inter-800-normal-Cm7tD1pz.woff2",
+    "src": "_inter-800-normal-Cm7tD1pz.woff2"
+  },
+  "_inter-800-normal-D1mf63XC.woff": {
+    "file": "assets/inter-800-normal-D1mf63XC.woff",
+    "src": "_inter-800-normal-D1mf63XC.woff"
+  },
+  "_inter-800-normal-DDlpr_Ee.woff": {
+    "file": "assets/inter-800-normal-DDlpr_Ee.woff",
+    "src": "_inter-800-normal-DDlpr_Ee.woff"
+  },
+  "_inter-800-normal-DUe57HfS.woff": {
+    "file": "assets/inter-800-normal-DUe57HfS.woff",
+    "src": "_inter-800-normal-DUe57HfS.woff"
+  },
+  "_inter-800-normal-DZJjya6U.woff2": {
+    "file": "assets/inter-800-normal-DZJjya6U.woff2",
+    "src": "_inter-800-normal-DZJjya6U.woff2"
+  },
+  "_jetbrains-mono-500-normal-BWZEU5yA.woff2": {
+    "file": "assets/jetbrains-mono-500-normal-BWZEU5yA.woff2",
+    "src": "_jetbrains-mono-500-normal-BWZEU5yA.woff2"
+  },
+  "_jetbrains-mono-500-normal-BvH7FW2L.woff2": {
+    "file": "assets/jetbrains-mono-500-normal-BvH7FW2L.woff2",
+    "src": "_jetbrains-mono-500-normal-BvH7FW2L.woff2"
+  },
+  "_jetbrains-mono-500-normal-C9ShMxGR.woff2": {
+    "file": "assets/jetbrains-mono-500-normal-C9ShMxGR.woff2",
+    "src": "_jetbrains-mono-500-normal-C9ShMxGR.woff2"
+  },
+  "_jetbrains-mono-500-normal-CEVyPk4Y.woff": {
+    "file": "assets/jetbrains-mono-500-normal-CEVyPk4Y.woff",
+    "src": "_jetbrains-mono-500-normal-CEVyPk4Y.woff"
+  },
+  "_jetbrains-mono-500-normal-CJOVTJB7.woff": {
+    "file": "assets/jetbrains-mono-500-normal-CJOVTJB7.woff",
+    "src": "_jetbrains-mono-500-normal-CJOVTJB7.woff"
+  },
+  "_jetbrains-mono-500-normal-Cut-4mMH.woff2": {
+    "file": "assets/jetbrains-mono-500-normal-Cut-4mMH.woff2",
+    "src": "_jetbrains-mono-500-normal-Cut-4mMH.woff2"
+  },
+  "_jetbrains-mono-500-normal-D7SFKleX.woff": {
+    "file": "assets/jetbrains-mono-500-normal-D7SFKleX.woff",
+    "src": "_jetbrains-mono-500-normal-D7SFKleX.woff"
+  },
+  "_jetbrains-mono-500-normal-DJqRU3vO.woff": {
+    "file": "assets/jetbrains-mono-500-normal-DJqRU3vO.woff",
+    "src": "_jetbrains-mono-500-normal-DJqRU3vO.woff"
+  },
+  "_jetbrains-mono-500-normal-DNRqzVM1.woff": {
+    "file": "assets/jetbrains-mono-500-normal-DNRqzVM1.woff",
+    "src": "_jetbrains-mono-500-normal-DNRqzVM1.woff"
+  },
+  "_jetbrains-mono-500-normal-DmUKJPL_.woff2": {
+    "file": "assets/jetbrains-mono-500-normal-DmUKJPL_.woff2",
+    "src": "_jetbrains-mono-500-normal-DmUKJPL_.woff2"
+  },
+  "_jetbrains-mono-500-normal-JpySY46c.woff2": {
+    "file": "assets/jetbrains-mono-500-normal-JpySY46c.woff2",
+    "src": "_jetbrains-mono-500-normal-JpySY46c.woff2"
+  },
+  "_jetbrains-mono-500-normal-ckzbgY84.woff": {
+    "file": "assets/jetbrains-mono-500-normal-ckzbgY84.woff",
+    "src": "_jetbrains-mono-500-normal-ckzbgY84.woff"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-DrLExH1f.css",
+    "file": "assets/app-CSDNLDfq.css",
     "name": "app",
     "names": [
       "app.css"

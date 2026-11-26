@@ -3,28 +3,43 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
-use App\Models\Category;
+use App\Models\Attribute;
 use App\Models\Product;
 use App\Models\Slide;
+use App\Support\SiteData;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     public function index(): View
     {
-        $slides = Slide::where('is_active', true)->orderBy('sort_order')->get();
-
-        $categories = Category::where('is_active', true)
-            ->whereNull('parent_id')
-            ->orderBy('sort_order')
-            ->limit(8)
-            ->get();
+        $hasSlides = Slide::where('is_active', true)->exists();
 
         $featuredProducts = Product::where('is_featured', true)
             ->where('is_active', true)
             ->orderBy('sort_order')
-            ->with(['categories', 'media'])
+            ->with(['media', 'attributeValues.attribute'])
             ->limit(8)
+            ->get();
+
+        // One representative product photo per category (categories have no images of their own).
+        $coverIds = DB::table('category_product')
+            ->join('products', 'products.id', '=', 'category_product.product_id')
+            ->where('products.is_active', true)
+            ->groupBy('category_product.category_id')
+            ->selectRaw('category_product.category_id, MIN(category_product.product_id) as product_id')
+            ->pluck('product_id', 'category_id');
+
+        $covers = Product::with('media')->findMany($coverIds->values()->unique())->keyBy('id');
+        $categoryCovers = $coverIds->map(fn ($productId) => $covers->get($productId));
+
+        // "Start from what you need": the first filterable attributes as quick links into the catalog.
+        $specAttributes = Attribute::where('is_active', true)
+            ->where('is_filterable', true)
+            ->orderBy('sort_order')
+            ->with('values')
+            ->limit(3)
             ->get();
 
         $latestArticles = Article::where('is_published', true)
@@ -33,6 +48,14 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
-        return view('pages.home', compact('slides', 'categories', 'featuredProducts', 'latestArticles'));
+        return view('pages.home', [
+            'hasSlides'        => $hasSlides,
+            'featuredProducts' => $featuredProducts,
+            'categoryCovers'   => $categoryCovers,
+            'specAttributes'   => $specAttributes,
+            'latestArticles'   => $latestArticles,
+            'productCount'     => Product::where('is_active', true)->count(),
+            'regionCount'      => SiteData::regions()->count(),
+        ]);
     }
 }

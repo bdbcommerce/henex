@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Category;
+use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Region;
 use App\Models\Setting;
@@ -21,7 +22,15 @@ class SiteData
     public static function categories(): Collection
     {
         return once(fn () => Category::where('is_active', true)->whereNull('parent_id')
-            ->with('children')->orderBy('sort_order')->get());
+            ->with('children')
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->orderBy('sort_order')->get());
+    }
+
+    /** Active industries (nav, home, catalog filter). */
+    public static function industries(): Collection
+    {
+        return once(fn () => Industry::where('is_active', true)->orderBy('sort_order')->get());
     }
 
     public static function regions(): Collection

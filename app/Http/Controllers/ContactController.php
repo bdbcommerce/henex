@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
 use App\Models\Product;
+use App\Services\InquiryNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -28,10 +29,11 @@ class ContactController extends Controller
             'message'    => 'nullable|string|max:5000',
         ]);
 
-        Inquiry::create([
+        $inquiry = Inquiry::create([
             ...$validated,
             'locale' => app()->getLocale(),
         ]);
+        dispatch(fn () => app(InquiryNotifier::class)->notify($inquiry))->afterResponse();
 
         return back()->with('success', __('site.contact.sent'));
     }

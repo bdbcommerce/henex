@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             AttributeSeeder::class,
             IndustrySeeder::class,
             KnowledgeBaseSeeder::class,
+            ScannerSetupKnowledgeSeeder::class,
         ]);
     }
 }

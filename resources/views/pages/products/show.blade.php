@@ -1,258 +1,287 @@
 @extends('layouts.app')
 
-@section('title', $product->getTranslation('meta_title', app()->getLocale()) ?: $product->name . ' | Henex Uzbekistan')
+@php
+    $locale    = app()->getLocale();
+    $name      = $product->getTranslation('name', $locale);
+    $short     = $product->getTranslation('short_description', $locale);
+    $desc      = $product->getTranslation('description', $locale);
+    $category  = $product->categories->first();
+    $metaTitle = $product->getTranslation('meta_title', $locale) ?: trim($name . ' — ' . $short, ' —') . ' | Henex Uzbekistan';
+    $metaDesc  = $product->getTranslation('meta_description', $locale) ?: ($short ?: Str::limit(strip_tags((string) $desc), 160));
+
+    $gallery = $product->getMedia('gallery')->map(fn ($m) => [
+        'full'  => $m->getUrl(),
+        'main'  => $m->hasGeneratedConversion('medium') ? $m->getUrl('medium') : $m->getUrl(),
+        'thumb' => $m->hasGeneratedConversion('thumb') ? $m->getUrl('thumb') : $m->getUrl(),
+    ])->values();
+    $documents = $product->getMedia('documents');
+
+    $sitePhone   = settings('site_phone');
+    $telHref     = $sitePhone ? 'tel:' . preg_replace('/[^\d+]/', '', $sitePhone) : null;
+    $telegramUrl = settings('social_telegram');
+    $quoteClick  = "\$dispatch('open-quote-modal', { productId: {$product->id}, productName: " . \Illuminate\Support\Js::from($name) . ' })';
+@endphp
+
+@section('title', $metaTitle)
 
 @section('meta')
-    <meta name="description" content="{{ $product->getTranslation('meta_description', app()->getLocale()) ?: $product->short_description }}">
-    <meta property="og:title" content="{{ $product->name }} | Henex Uzbekistan">
-    <meta property="og:description" content="{{ $product->short_description }}">
+    <meta name="description" content="{{ $metaDesc }}">
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDesc }}">
     <meta property="og:image" content="{{ $product->getFirstMediaUrl('gallery') }}">
-    <meta property="og:url" content="{{ request()->url() }}">
+    <meta property="og:url" content="{{ route('products.show', $product->slug) }}">
     <meta property="og:type" content="product">
-
-    {{-- Hreflang --}}
-    @foreach(LaravelLocalization::getSupportedLocales() as $localeCode => $properties)
-        <link rel="alternate" hreflang="{{ $localeCode }}"
-              href="{{ LaravelLocalization::getLocalizedURL($localeCode, null, [], true) }}" />
-    @endforeach
-    <link rel="alternate" hreflang="x-default"
-          href="{{ LaravelLocalization::getLocalizedURL('uz', null, [], true) }}" />
+    <meta property="og:site_name" content="HENEX Uzbekistan">
+    {{-- No hreflang: locale is cookie-based, so every language shares this one URL. --}}
+    <link rel="canonical" href="{{ route('products.show', $product->slug) }}">
 @endsection
 
 @section('schema')
 <script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "Product",
-    "name": "{{ addslashes($product->name) }}",
-    "image": [
-        @foreach($product->getMedia('gallery') as $media)
-            "{{ $media->getUrl() }}"{{ !$loop->last ? ',' : '' }}
-        @endforeach
+{!! json_encode(array_filter([
+    '@context'    => 'https://schema.org',
+    '@type'       => 'Product',
+    'name'        => $name,
+    'image'       => $gallery->pluck('full')->all(),
+    'description' => $metaDesc,
+    'sku'         => $product->sku,
+    'category'    => $category?->getTranslation('name', $locale),
+    'brand'       => ['@type' => 'Brand', 'name' => 'HENEX'],
+    'additionalProperty' => $specs->map(fn ($s) => ['@type' => 'PropertyValue', 'name' => $s['key'], 'value' => $s['value']])->all(),
+    'offers'      => [
+        '@type'        => 'Offer',
+        'availability' => 'https://schema.org/InStoreOnly',
+        'url'          => route('products.show', $product->slug),
+        'seller'       => ['@type' => 'Organization', 'name' => 'Henex Uzbekistan'],
     ],
-    "description": "{{ addslashes(strip_tags($product->short_description)) }}",
-    "sku": "{{ $product->sku }}",
-    "brand": {
-        "@@type": "Brand",
-        "name": "HENEX"
-    },
-    "offers": {
-        "@@type": "Offer",
-        "availability": "https://schema.org/InStoreOnly",
-        "seller": {
-            "@@type": "Organization",
-            "name": "Henex Uzbekistan"
-        }
-    }
-}
+]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
 </script>
 @endsection
 
 @section('content')
 
-{{-- Breadcrumb --}}
-<div class="bg-gray-50 border-b border-gray-200 py-3">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <x-site.breadcrumb :items="[
-            [__('site.nav.home'), LaravelLocalization::getLocalizedURL(app()->getLocale(), route('home'))],
-            [__('site.nav.products'), LaravelLocalization::getLocalizedURL(app()->getLocale(), route('products.index'))],
-            [$product->categories->first()?->name, $product->categories->first() ? LaravelLocalization::getLocalizedURL(app()->getLocale(), route('products.category', $product->categories->first()->slug)) : null],
-            [$product->name, null],
-        ]" />
+<div class="border-b border-line bg-white">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+        <x-site.breadcrumb :items="array_filter([
+            [__('site.nav.home'), route('home')],
+            [__('site.nav.products'), route('products.index')],
+            $category ? [$category->getTranslation('name', $locale), route('products.category', $category->slug)] : null,
+            [$name, null],
+        ])" />
     </div>
 </div>
 
-{{-- Main Product Section --}}
-<section class="py-10 bg-white">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 xl:gap-16">
+{{-- ===== PRODUCT ===== --}}
+<section class="bg-white py-8 md:py-12">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
 
-            {{-- Left: Image Gallery --}}
-            <div x-data="{ activeImg: '{{ $product->getFirstMediaUrl('gallery') }}' }">
+        {{-- Gallery --}}
+        <div class="lg:col-span-7"
+             x-data="{
+                images: @js($gallery),
+                i: 0,
+                zoom: false,
+                go(step) { this.i = (this.i + step + this.images.length) % this.images.length },
+             }"
+             @keydown.escape.window="zoom = false"
+             @keydown.arrow-left.window="zoom && go(-1)"
+             @keydown.arrow-right.window="zoom && go(1)">
 
-                {{-- Main Image --}}
-                <div class="bg-gray-50 rounded-2xl overflow-hidden aspect-square flex items-center justify-center p-2 sm:p-4 md:p-6 mb-4 border border-gray-100">
-                    <img :src="activeImg"
-                         alt="{{ $product->name }}"
-                         class="max-h-full max-w-full object-contain transition-opacity duration-300">
-                </div>
-
-                {{-- Thumbnails --}}
-                @if($product->getMedia('gallery')->count() > 1)
-                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
-                    @foreach($product->getMedia('gallery') as $media)
-                    <button type="button"
-                            @click="activeImg = '{{ $media->getUrl() }}'"
-                            :class="activeImg === '{{ $media->getUrl() }}' ? 'ring-2 ring-brand' : 'ring-1 ring-gray-200'"
-                            class="rounded-lg overflow-hidden bg-gray-50 aspect-square flex items-center justify-center p-2 hover:ring-brand transition-all">
-                        <img src="{{ $media->getUrl('thumb') ?: $media->getUrl() }}"
-                             alt="{{ $product->name }}"
-                             class="max-h-full max-w-full object-contain">
+            <div class="lg:sticky lg:top-24">
+                <div class="group relative">
+                    <button type="button" @click="images.length && (zoom = true)" aria-label="{{ __('site.pdp.zoom') }}"
+                            class="viewfinder block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl bg-surface sm:aspect-[4/3]">
+                        @if($gallery->isNotEmpty())
+                            <img :src="images[i].main" src="{{ $gallery[0]['main'] }}" alt="{{ $name }}"
+                                 width="800" height="800" fetchpriority="high"
+                                 class="h-full w-full object-contain p-6 mix-blend-multiply sm:p-10">
+                        @else
+                            <span class="flex h-full items-center justify-center text-neutral-300"><x-site.icon name="logistics" class="h-16 w-16" /></span>
+                        @endif
                     </button>
-                    @endforeach
-                </div>
-                @endif
 
-                {{-- Documents --}}
-                @if($product->getMedia('documents')->count())
-                <div class="mt-6 p-4 bg-gray-50 rounded-xl border border-gray-200">
-                    <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">
-                        {{ __('site.product.documents') }}
-                    </h3>
-                    <div class="flex flex-col gap-2">
-                        @foreach($product->getMedia('documents') as $doc)
-                        <a href="{{ $doc->getUrl() }}" target="_blank" rel="noopener"
-                           class="flex items-center gap-3 text-sm text-brand hover:underline font-medium">
-                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                            {{ $doc->name ?: __('site.product.datasheet') }}
-                        </a>
-                        @endforeach
-                    </div>
-                </div>
-                @endif
-            </div>
-
-            {{-- Right: Info + CTA --}}
-            <div class="flex flex-col">
-
-                {{-- Category badge --}}
-                @if($product->categories->isNotEmpty())
-                <div class="mb-3">
-                    @foreach($product->categories as $cat)
-                    <a href="{{ LaravelLocalization::getLocalizedURL(app()->getLocale(), route('products.category', $cat->slug)) }}"
-                       class="inline-block bg-brand/10 text-brand text-xs font-semibold rounded-full px-3 py-1 mr-1 hover:bg-brand/20 transition">
-                        {{ $cat->name }}
-                    </a>
-                    @endforeach
-                </div>
-                @endif
-
-                {{-- Name + SKU --}}
-                <h1 class="text-3xl sm:text-4xl font-extrabold text-neutral-950 leading-tight mb-2">
-                    {{ $product->name }}
-                </h1>
-                @if($product->sku)
-                <p class="text-sm text-gray-500 mb-4">SKU: <span class="font-mono font-medium">{{ $product->sku }}</span></p>
-                @endif
-
-                {{-- Short description --}}
-                @if($product->short_description)
-                <p class="text-gray-600 text-lg leading-relaxed mb-6">
-                    {{ $product->short_description }}
-                </p>
-                @endif
-
-                {{-- Trust badges --}}
-                <div class="flex flex-wrap gap-3 mb-8">
-                    <div class="flex items-center gap-2 bg-green-50 text-green-700 rounded-lg px-3 py-2 text-sm font-medium">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        {{ __('site.trust.warranty') }}
-                    </div>
-                    <div class="flex items-center gap-2 bg-blue-50 text-blue-700 rounded-lg px-3 py-2 text-sm font-medium">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        {{ __('site.trust.official') }}
-                    </div>
-                    <div class="flex items-center gap-2 bg-orange-50 text-brand rounded-lg px-3 py-2 text-sm font-medium">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                        {{ __('site.trust.fast_delivery') }}
-                    </div>
-                </div>
-
-                {{-- CTA Buttons --}}
-                <div class="flex flex-col sm:flex-row gap-3 mb-8">
-                    {{-- Quote modal trigger --}}
-                    <button type="button"
-                            @click="$dispatch('open-quote-modal', { productId: {{ $product->id }}, productName: '{{ addslashes($product->name) }}' })"
-                            class="flex-1 bg-brand hover:bg-brand-dark text-white font-bold py-4 px-6 rounded-xl transition text-center text-lg">
-                        {{ __('site.cta.request_quote') }}
-                    </button>
-                    {{-- Where to buy --}}
-                    <a href="{{ LaravelLocalization::getLocalizedURL(app()->getLocale(), route('resellers')) }}"
-                       class="flex-1 border-2 border-neutral-950 hover:bg-neutral-950 hover:text-white text-neutral-950 font-bold py-4 px-6 rounded-xl transition text-center text-lg">
-                        {{ __('site.cta.find_reseller') }}
-                    </a>
-                </div>
-
-                {{-- Quick specs preview (first 4 attributes) --}}
-                @if($specs->isNotEmpty())
-                <div class="border border-gray-200 rounded-xl overflow-x-auto">
-                    <table class="w-full text-sm min-w-[300px]">
-                        @foreach($specs->take(4) as $spec)
-                        <tr class="{{ $loop->even ? 'bg-gray-50' : 'bg-white' }}">
-                            <td class="py-3 px-2 sm:px-4 font-semibold text-gray-700 w-2/5 border-b border-gray-100">
-                                {{ $spec['key'] }}
-                            </td>
-                            <td class="py-3 px-2 sm:px-4 text-gray-600 border-b border-gray-100">
-                                {{ $spec['value'] }}
-                            </td>
-                        </tr>
-                        @endforeach
-                    </table>
-                    @if($specs->count() > 4)
-                    <div class="py-2 px-4 bg-gray-50 text-center">
-                        <a href="#specifications" class="text-brand text-sm font-semibold hover:underline">
-                            {{ __('site.product.view_all_specs') }} ↓
-                        </a>
-                    </div>
+                    @if($gallery->count() > 1)
+                        <button type="button" @click="go(-1)" aria-label="{{ __('site.pdp.prev') }}"
+                                class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white text-ink shadow-sm transition hover:border-ink">
+                            <x-site.icon name="arrow-right" class="h-4 w-4 rotate-180" />
+                        </button>
+                        <button type="button" @click="go(1)" aria-label="{{ __('site.pdp.next') }}"
+                                class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white text-ink shadow-sm transition hover:border-ink">
+                            <x-site.icon name="arrow-right" class="h-4 w-4" />
+                        </button>
+                        <span class="absolute bottom-3 right-4 rounded-full bg-white/90 px-2.5 py-1 font-mono text-[11px] text-neutral-600">
+                            <span x-text="i + 1">1</span>/{{ $gallery->count() }}
+                        </span>
                     @endif
                 </div>
-                @endif
 
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- Full Description --}}
-@if($product->description)
-<section class="py-12 bg-gray-50 border-t border-gray-200">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl mx-auto">
-            <h2 class="text-2xl font-bold text-neutral-950 mb-6">{{ __('site.product.description') }}</h2>
-            <div class="prose prose-lg max-w-none text-gray-700">
-                {!! $product->description !!}
-            </div>
-        </div>
-    </div>
-</section>
-@endif
-
-{{-- Full Specifications Table --}}
-@if($specs->isNotEmpty())
-<section id="specifications" class="py-12 bg-white border-t border-gray-200">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl mx-auto">
-            <h2 class="text-2xl font-bold text-neutral-950 mb-6">{{ __('site.product.specifications') }}</h2>
-            <div class="border border-gray-200 rounded-2xl overflow-x-auto">
-                <table class="w-full text-sm min-w-[360px]">
-                    <tbody>
-                        @foreach($specs as $spec)
-                        <tr class="{{ $loop->even ? 'bg-gray-50' : 'bg-white' }}">
-                            <td class="py-3.5 px-3 sm:px-5 font-semibold text-gray-700 w-2/5 border-b border-gray-100">
-                                {{ $spec['key'] }}
-                            </td>
-                            <td class="py-3.5 px-3 sm:px-5 text-gray-600 border-b border-gray-100">
-                                {{ $spec['value'] }}
-                            </td>
-                        </tr>
+                @if($gallery->count() > 1)
+                    <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
+                        @foreach($gallery as $index => $image)
+                            <button type="button" @click="i = {{ $index }}" aria-label="{{ $name }} — {{ $index + 1 }}"
+                                    :class="i === {{ $index }} ? 'border-ink' : 'border-line hover:border-neutral-400'"
+                                    class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-surface transition sm:h-20 sm:w-20">
+                                <img src="{{ $image['thumb'] }}" alt="" width="80" height="80" loading="lazy" decoding="async"
+                                     class="h-full w-full object-contain p-1.5 mix-blend-multiply">
+                            </button>
                         @endforeach
-                    </tbody>
-                </table>
+                    </div>
+                @endif
             </div>
+
+            {{-- Lightbox --}}
+            @if($gallery->isNotEmpty())
+            <template x-teleport="body">
+                <div x-show="zoom" x-cloak x-transition.opacity role="dialog" aria-modal="true" aria-label="{{ $name }}"
+                     class="fixed inset-0 z-[90] flex items-center justify-center bg-ink/95 p-4" @click.self="zoom = false">
+                    <img :src="images[i].full" alt="{{ $name }}" class="max-h-full max-w-full rounded-2xl bg-white object-contain">
+                    <button type="button" @click="zoom = false" aria-label="{{ __('site.ui.close') }}"
+                            class="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+                        <x-site.icon name="close" />
+                    </button>
+                    @if($gallery->count() > 1)
+                        <button type="button" @click="go(-1)" aria-label="{{ __('site.pdp.prev') }}"
+                                class="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+                            <x-site.icon name="arrow-right" class="rotate-180" />
+                        </button>
+                        <button type="button" @click="go(1)" aria-label="{{ __('site.pdp.next') }}"
+                                class="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+                            <x-site.icon name="arrow-right" />
+                        </button>
+                    @endif
+                </div>
+            </template>
+            @endif
         </div>
+
+        {{-- Summary + actions --}}
+        <div class="lg:col-span-5">
+            @if($product->categories->isNotEmpty())
+                <p class="eyebrow flex flex-wrap gap-x-3 gap-y-1">
+                    @foreach($product->categories as $cat)
+                        <a href="{{ route('products.category', $cat->slug) }}" class="hover:text-ink">{{ $cat->getTranslation('name', $locale) }}</a>
+                    @endforeach
+                </p>
+            @endif
+
+            <h1 class="mt-3 font-mono text-4xl font-medium tracking-tight text-ink sm:text-5xl">{{ $name }}</h1>
+
+            @if($short)
+                <p class="mt-4 text-lg leading-relaxed text-neutral-600">{{ $short }}</p>
+            @endif
+
+            {{-- Key specs --}}
+            @if($specs->isNotEmpty())
+                <dl class="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+                    @foreach($specs->take(4) as $spec)
+                        <div class="bg-white p-4">
+                            <dt class="eyebrow !text-neutral-500">{{ $spec['key'] }}</dt>
+                            <dd class="mt-1.5 text-sm font-semibold leading-snug text-ink">{{ $spec['value'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+                @if($specs->count() > 4)
+                    <a href="#specifications" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-dark hover:text-ink">
+                        {{ __('site.product.view_all_specs') }} <x-site.icon name="arrow-right" class="h-4 w-4 rotate-90" />
+                    </a>
+                @endif
+            @endif
+
+            {{-- Actions --}}
+            <div class="mt-7 grid gap-3 sm:grid-cols-2" x-data>
+                <button type="button" @click="{!! $quoteClick !!}" class="btn btn-lg btn-primary sm:col-span-2">
+                    {{ __('site.cta.request_quote') }}
+                </button>
+                <a href="{{ route('resellers') }}" class="btn btn-outline">
+                    <x-site.icon name="pin" class="h-4 w-4" /> {{ __('site.cta.find_reseller') }}
+                </a>
+                <button type="button" @click="$store.compare.toggle({{ $product->id }})" :aria-pressed="$store.compare.has({{ $product->id }})"
+                        :class="$store.compare.has({{ $product->id }}) ? 'btn-dark' : 'btn-outline'" class="btn">
+                    <x-site.icon name="compare" class="h-4 w-4" />
+                    <span x-text="$store.compare.has({{ $product->id }}) ? @js(__('site.compare.added')) : @js(__('site.compare.add'))">{{ __('site.compare.add') }}</span>
+                </button>
+            </div>
+
+            @if($sitePhone || $telegramUrl)
+                <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                    @if($sitePhone)
+                        <a href="{{ $telHref }}" class="inline-flex items-center gap-2 font-mono font-medium text-ink hover:text-brand-dark">
+                            <x-site.icon name="phone" class="h-4 w-4 text-brand-dark" />{{ $sitePhone }}
+                        </a>
+                    @endif
+                    @if($telegramUrl)
+                        <a href="{{ $telegramUrl }}" target="_blank" rel="noopener" class="font-medium text-ink underline-offset-2 hover:underline">{{ __('site.ui.telegram') }}</a>
+                    @endif
+                </div>
+            @endif
+
+            {{-- Assurances --}}
+            <ul class="mt-7 space-y-3 border-t border-line pt-6 text-sm text-neutral-700">
+                <li class="flex items-center gap-3"><x-site.icon name="shield" class="text-brand-dark" />{{ __('site.trust.official') }}</li>
+                <li class="flex items-center gap-3"><x-site.icon name="warranty" class="text-brand-dark" />{{ __('site.trust.warranty') }}</li>
+                <li class="flex items-center gap-3"><x-site.icon name="truck" class="text-brand-dark" />{{ __('site.trust.fast_delivery') }}</li>
+            </ul>
+
+            {{-- Documents --}}
+            @if($documents->isNotEmpty())
+                <div class="mt-7 border-t border-line pt-6">
+                    <h2 class="eyebrow mb-3">{{ __('site.product.documents') }}</h2>
+                    <ul class="space-y-2">
+                        @foreach($documents as $doc)
+                            <li>
+                                <a href="{{ $doc->getUrl() }}" target="_blank" rel="noopener"
+                                   class="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink transition hover:border-ink">
+                                    <span class="truncate">{{ $doc->name ?: __('site.product.datasheet') }}</span>
+                                    <span class="flex shrink-0 items-center gap-2 font-mono text-xs uppercase text-neutral-500">
+                                        {{ strtoupper(pathinfo($doc->file_name, PATHINFO_EXTENSION)) }} · {{ $doc->human_readable_size }}
+                                        <x-site.icon name="download" class="h-4 w-4 text-ink" />
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </div>
+    </div>
+</section>
+
+{{-- ===== OVERVIEW + SPECIFICATIONS ===== --}}
+@if($desc || $specs->isNotEmpty())
+<section class="border-t border-line bg-surface py-12 md:py-16">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        @if($desc)
+            <div class="{{ $specs->isNotEmpty() ? 'lg:col-span-6' : 'lg:col-span-8' }}">
+                <p class="eyebrow">{{ __('site.pdp.overview') }}</p>
+                <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink md:text-3xl">{{ __('site.product.description') }}</h2>
+                <div class="rich-text mt-6">{!! $desc !!}</div>
+            </div>
+        @endif
+
+        @if($specs->isNotEmpty())
+            <div id="specifications" class="scroll-mt-24 {{ $desc ? 'lg:col-span-6' : 'lg:col-span-8' }}">
+                <p class="eyebrow">{{ __('site.pdp.model') }} {{ $name }}</p>
+                <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink md:text-3xl">{{ __('site.product.specifications') }}</h2>
+                <dl class="mt-6 overflow-hidden rounded-2xl border border-line bg-white">
+                    @foreach($specs as $spec)
+                        <div class="grid grid-cols-5 gap-4 border-b border-line px-5 py-3.5 text-sm last:border-b-0">
+                            <dt class="col-span-2 text-neutral-500">{{ $spec['key'] }}</dt>
+                            <dd class="col-span-3 font-medium text-ink">{{ $spec['value'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </div>
+        @endif
     </div>
 </section>
 @endif
 
-{{-- Related Products --}}
+{{-- ===== RELATED ===== --}}
 @if($relatedProducts->isNotEmpty())
-<section class="py-12 bg-gray-50 border-t border-gray-200">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 class="text-2xl font-bold text-neutral-950 mb-8">{{ __('site.product.related') }}</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+<section class="bg-white py-12 md:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 class="mb-8 text-2xl font-extrabold tracking-tight text-ink md:text-3xl">{{ __('site.product.related') }}</h2>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach($relatedProducts as $related)
                 <x-site.product-card :product="$related" />
             @endforeach
@@ -261,25 +290,32 @@
 </section>
 @endif
 
-{{-- Quote Form Modal --}}
-@livewire('frontend.product-quote-form')
-
-{{-- CTA Strip --}}
-<section class="bg-neutral-950 text-white py-14">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">{{ __('site.cta.need_help') }}</h2>
-        <p class="text-gray-400 mb-8 max-w-xl mx-auto">{{ __('site.cta.help_subtitle') }}</p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="tel:{{ settings('site_phone') }}"
-               class="bg-brand hover:bg-brand-dark text-white font-bold py-4 px-8 rounded-xl transition text-lg">
-                {{ settings('site_phone') }}
-            </a>
-            <a href="{{ LaravelLocalization::getLocalizedURL(app()->getLocale(), route('contact')) }}"
-               class="border-2 border-white hover:bg-white hover:text-neutral-950 text-white font-bold py-4 px-8 rounded-xl transition text-lg">
-                {{ __('site.nav.contact') }}
-            </a>
+{{-- ===== HELP STRIP ===== --}}
+<section class="bg-grid bg-ink py-14 text-white">
+    <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
+        <div>
+            <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{{ __('site.cta.need_help') }}</h2>
+            <p class="mt-2 max-w-xl text-neutral-400">{{ __('site.cta.help_subtitle') }}</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            @if($sitePhone)
+                <a href="{{ $telHref }}" class="btn btn-lg btn-primary font-mono"><x-site.icon name="phone" class="h-4 w-4" />{{ $sitePhone }}</a>
+            @endif
+            <a href="{{ route('contact') }}" class="btn btn-lg btn-ghost-light">{{ __('site.nav.contact') }}</a>
         </div>
     </div>
 </section>
 
+@livewire('frontend.product-quote-form')
+
+@endsection
+
+{{-- Phone-only action bar: the quote button stays within thumb reach --}}
+@section('bottom_bar')
+<div class="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-line bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden" x-data>
+    @if($sitePhone)
+        <a href="{{ $telHref }}" aria-label="{{ __('site.ui.call') }}" class="btn btn-outline px-4"><x-site.icon name="phone" /></a>
+    @endif
+    <button type="button" @click="{!! $quoteClick !!}" class="btn btn-primary flex-1">{{ __('site.cta.request_quote') }}</button>
+</div>
 @endsection

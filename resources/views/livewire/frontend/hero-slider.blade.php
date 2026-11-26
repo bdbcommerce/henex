@@ -1,85 +1,23 @@
 <div>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
-<section wire:ignore class="banner relative overflow-hidden bg-black">
-
+{{-- Promo slides managed in Admin → Slides. Rendered only when at least one active slide exists. --}}
+<section wire:ignore class="banner relative overflow-hidden bg-ink">
     <div class="swiper-container swiper-banner">
         <div class="swiper-wrapper">
-
-        @forelse($slides as $slide)
-        @if(!($slide instanceof \App\Models\Slide)) @continue @endif
-
-            <div class="swiper-slide">
-                @if($slide->link)
-                    <a href="{{ $slide->link }}">
-                @endif
-                    @if($slide->getFirstMediaUrl('slide'))
+            @foreach($slides as $slide)
+                @if(!($slide instanceof \App\Models\Slide) || !$slide->getFirstMediaUrl('slide')) @continue @endif
+                <div class="swiper-slide">
+                    @if($slide->link)<a href="{{ $slide->link }}">@endif
                         <div class="aspect-[21/9] w-full overflow-hidden">
                             <img src="{{ $slide->getFirstMediaUrl('slide') }}"
                                  alt="{{ $slide->getTranslation('title', app()->getLocale()) }}"
-                                 class="w-full h-full object-cover block"
-                                 {{ $loop->first ? 'fetchpriority="high"' : 'loading="lazy"' }}>
+                                 class="block h-full w-full object-cover"
+                                 {!! $loop->first ? 'fetchpriority="high"' : 'loading="lazy"' !!}>
                         </div>
-                    @endif
-                @if($slide->link)
-                    </a>
-                @endif
-            </div>
-
-        @empty
-
-            {{-- ── Exact copies of henex.cn homepage slides ── --}}
-
-            <div class="swiper-slide">
-                <a href="{{ route('products.index') }}">
-                    <div class="aspect-[21/9] w-full overflow-hidden">
-                        <img src="https://www.henex.cn/uploadfile/202602/c967dfa09766944.gif" alt="H310RC" class="w-full h-full object-cover block" fetchpriority="high">
-                    </div>
-                </a>
-            </div>
-
-            <div class="swiper-slide">
-                <a href="{{ route('products.index') }}">
-                    <div class="aspect-[21/9] w-full overflow-hidden">
-                        <img src="https://www.henex.cn/uploadfile/202405/24800cd49e69.gif" alt="H8000" class="w-full h-full object-cover block" loading="lazy">
-                    </div>
-                </a>
-            </div>
-
-            <div class="swiper-slide">
-                <a href="{{ route('products.index') }}">
-                    <div class="aspect-[21/9] w-full overflow-hidden">
-                        <img src="https://www.henex.cn/uploadfile/202409/1982a786db0bf60.gif" alt="HENEX" class="w-full h-full object-cover block" loading="lazy">
-                    </div>
-                </a>
-            </div>
-
-            <div class="swiper-slide">
-                <a href="{{ route('products.index') }}">
-                    <div class="aspect-[21/9] w-full overflow-hidden">
-                        <img src="https://www.henex.cn/uploadfile/202405/1a4136843b5dfb6.gif" alt="H500" class="w-full h-full object-cover block" loading="lazy">
-                    </div>
-                </a>
-            </div>
-
-            <div class="swiper-slide">
-                <a href="{{ route('products.index') }}">
-                    <div class="aspect-[21/9] w-full overflow-hidden">
-                        <img src="https://www.henex.cn/uploadfile/202405/4dad08ab53d52e7.gif" alt="H4" class="w-full h-full object-cover block" loading="lazy">
-                    </div>
-                </a>
-            </div>
-
-            <div class="swiper-slide">
-                <a href="{{ route('products.index') }}">
-                    <div class="aspect-[21/9] w-full overflow-hidden">
-                        <img src="https://www.henex.cn/uploadfile/202405/aec5a79651d6b8c.gif" alt="H5" class="w-full h-full object-cover block" loading="lazy">
-                    </div>
-                </a>
-            </div>
-
-        @endforelse
-
+                    @if($slide->link)</a>@endif
+                </div>
+            @endforeach
         </div>
 
         <div class="swiper-pagination"></div>
@@ -88,6 +26,9 @@
     </div>
 </section>
 
+<style>
+    .swiper-banner { --swiper-theme-color: #FF8C42; --swiper-navigation-size: 28px; }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {

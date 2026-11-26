@@ -7,9 +7,174 @@
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     --color-brand: #FF8C42;
     --color-brand-dark: #D35400;
     --color-brand-light: #FFB366;
     --color-neutral-950: #0A0A0A;
+
+    /* Public-site surfaces: a cool near-black "device" ink and quiet greys */
+    --color-ink: #0B0E13;
+    --color-ink-soft: #151A22;
+    --color-ink-line: #262D38;
+    --color-surface: #F4F5F7;
+    --color-line: #E3E6EB;
+
+    --animate-scan: scan 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+    @keyframes scan {
+        0%, 100% { top: 12%; opacity: 0; }
+        10%      { opacity: 1; }
+        50%      { top: 88%; opacity: 1; }
+        60%      { opacity: 0; }
+    }
+}
+
+[x-cloak] { display: none !important; }
+
+@layer base {
+    :focus-visible {
+        outline: 2px solid var(--color-brand-dark);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    /* ── Buttons ─────────────────────────────────────────────────────────── */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.625rem;
+        padding: 0.7rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.25rem;
+        white-space: nowrap;
+        transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-lg { padding: 0.95rem 1.6rem; font-size: 1rem; }
+    .btn-sm { padding: 0.5rem 0.85rem; font-size: 0.8125rem; border-radius: 0.5rem; }
+
+    /* Orange with dark text: readable (white on this orange is not). */
+    .btn-primary { background: var(--color-brand); color: var(--color-ink); }
+    .btn-primary:hover { background: var(--color-brand-light); }
+
+    .btn-dark { background: var(--color-ink); color: #fff; }
+    .btn-dark:hover { background: var(--color-ink-line); }
+
+    .btn-outline { border: 1px solid var(--color-line); background: #fff; color: var(--color-ink); }
+    .btn-outline:hover { border-color: var(--color-ink); }
+
+    .btn-ghost-light { border: 1px solid var(--color-ink-line); color: #fff; }
+    .btn-ghost-light:hover { border-color: #fff; }
+
+    /* ── Technical label (SKU, section eyebrow, spec keys) ───────────────── */
+    .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-brand-dark);
+    }
+    .eyebrow-light { color: var(--color-brand); }
+
+    /* ── Viewfinder: scanner aiming brackets around a product image ──────── */
+    .viewfinder { position: relative; }
+    .viewfinder::before {
+        --c: var(--color-brand);
+        --l: 18px;
+        --t: 2px;
+        content: '';
+        position: absolute;
+        inset: 1rem;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s, inset 0.25s;
+        background:
+            linear-gradient(var(--c), var(--c)) top left / var(--l) var(--t),
+            linear-gradient(var(--c), var(--c)) top left / var(--t) var(--l),
+            linear-gradient(var(--c), var(--c)) top right / var(--l) var(--t),
+            linear-gradient(var(--c), var(--c)) top right / var(--t) var(--l),
+            linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--t),
+            linear-gradient(var(--c), var(--c)) bottom left / var(--t) var(--l),
+            linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--t),
+            linear-gradient(var(--c), var(--c)) bottom right / var(--t) var(--l);
+        background-repeat: no-repeat;
+    }
+    .viewfinder-on::before,
+    .group:hover .viewfinder::before,
+    .group:focus-within .viewfinder::before {
+        opacity: 1;
+        inset: 0.65rem;
+    }
+
+    /* Moving scan line (hero only) */
+    .scanline {
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        height: 2px;
+        top: 12%;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(90deg, transparent, #ff5a1f 15%, #ff5a1f 85%, transparent);
+        box-shadow: 0 0 14px 2px rgb(255 90 31 / 0.55);
+        animation: var(--animate-scan);
+    }
+
+    /* Fine engineering grid for dark sections */
+    .bg-grid {
+        background-image:
+            linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+        background-size: 44px 44px;
+    }
+
+    /* Barcode rule: a decorative strip of bars */
+    .barcode-rule {
+        height: 14px;
+        background-image: repeating-linear-gradient(
+            90deg,
+            currentColor 0 2px, transparent 2px 5px,
+            currentColor 5px 6px, transparent 6px 10px,
+            currentColor 10px 13px, transparent 13px 15px,
+            currentColor 15px 16px, transparent 16px 21px
+        );
+    }
+
+    /* ── Rich text (product descriptions, articles) ──────────────────────── */
+    .rich-text { color: #3b4350; font-size: 1rem; line-height: 1.75; }
+    .rich-text > * + * { margin-top: 1.1em; }
+    .rich-text h2, .rich-text h3, .rich-text h4 { color: var(--color-ink); font-weight: 700; line-height: 1.3; margin-top: 1.8em; }
+    .rich-text h2 { font-size: 1.5rem; }
+    .rich-text h3 { font-size: 1.25rem; }
+    .rich-text a { color: var(--color-brand-dark); text-decoration: underline; text-underline-offset: 2px; }
+    .rich-text strong { color: var(--color-ink); font-weight: 600; }
+    .rich-text ul { list-style: none; padding: 0; display: grid; gap: 0.55em; }
+    .rich-text ul > li { position: relative; padding-left: 1.5em; }
+    .rich-text ul > li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.72em;
+        width: 0.7em;
+        height: 2px;
+        background: var(--color-brand);
+    }
+    .rich-text ol { list-style: decimal; padding-left: 1.4em; display: grid; gap: 0.55em; }
+    .rich-text img { border-radius: 0.75rem; max-width: 100%; height: auto; }
+    .rich-text table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .rich-text th, .rich-text td { border: 1px solid var(--color-line); padding: 0.6em 0.8em; text-align: left; }
+    .rich-text blockquote { border-left: 3px solid var(--color-brand); padding-left: 1em; color: #5b6472; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scanline { animation: none; top: 50%; opacity: 1; }
+    * { scroll-behavior: auto !important; }
 }

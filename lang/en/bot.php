@@ -37,6 +37,7 @@ return [
     'kb_found'        => 'Found in the knowledge base:',
     'kb_none'         => "Sorry, there's no ready answer. You can send the question to a manager.",
     'kb_barcodes'     => 'Scan these configuration barcodes with your scanner:',
+    'kb_all_codes'    => 'All setting codes for this scanner: :url',
     'send_to_manager' => '👨‍💼 Send to a manager',
     'forwarded'       => '✅ Your question was sent to a manager (#:id). We will reply soon.',
     'more_details'    => '📄 Details: :title',

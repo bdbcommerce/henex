@@ -1,12 +1,13 @@
 <?php
 namespace App\Livewire\Frontend;
 use App\Models\Inquiry;
+use App\Services\InquiryNotifier;
 use Livewire\Attributes\On;
 use Livewire\Component;
 class ProductQuoteForm extends Component
 {
     public bool $open = false;
-    public int|null $productId = null;
+    public ?int $productId = null;
     public string $productName = '';
     public string $name = '';
     public string $phone = '';
@@ -21,22 +22,25 @@ class ProductQuoteForm extends Component
         $this->productName = $productName;
         $this->sent        = false;
         $this->open        = true;
+        $this->resetValidation();
     }
 
     protected function rules(): array
     {
         return [
-            'name'    => 'required|string|max:120',
-            'phone'   => 'required|string|max:50',
-            'email'   => 'nullable|email|max:120',
-            'message' => 'nullable|string|max:2000',
+            // productId comes from the browser event — never trust it for the FK.
+            'productId' => 'nullable|integer|exists:products,id',
+            'name'      => 'required|string|max:120',
+            'phone'     => 'required|string|max:50',
+            'email'     => 'nullable|email|max:120',
+            'message'   => 'nullable|string|max:2000',
         ];
     }
 
     public function submit(): void
     {
         $this->validate();
-        Inquiry::create([
+        $inquiry = Inquiry::create([
             'name'       => $this->name,
             'phone'      => $this->phone,
             'email'      => $this->email ?: null,
@@ -44,6 +48,7 @@ class ProductQuoteForm extends Component
             'product_id' => $this->productId,
             'locale'     => app()->getLocale(),
         ]);
+        dispatch(fn () => app(InquiryNotifier::class)->notify($inquiry))->afterResponse();
         $this->reset(['name','phone','email','message']);
         $this->sent = true;
     }
@@ -52,6 +57,7 @@ class ProductQuoteForm extends Component
     {
         $this->open = false;
         $this->reset(['name','phone','email','message','sent']);
+        $this->resetValidation();
     }
 
     public function render()

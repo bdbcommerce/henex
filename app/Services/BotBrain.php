@@ -67,7 +67,7 @@ class BotBrain
         $articles = $this->kb->search($question, 3);
 
         $context = $articles->map(fn (KnowledgeArticle $a) => '### ' . ($a->getTranslation('title', $locale, true) ?: $a->slug) . "\n"
-            . mb_substr(trim(strip_tags($a->getTranslation('answer', $locale, true))), 0, 1500)
+            . mb_substr(trim(html_entity_decode(strip_tags($a->getTranslation('answer', $locale, true)))), 0, 1500)
             . ($a->getMedia('barcodes')->isNotEmpty() ? "\n(This article has configuration barcode images that will be sent to the client.)" : '')
         )->join("\n\n");
 

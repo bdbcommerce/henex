@@ -43,6 +43,12 @@ class Category extends Model implements HasMedia
         return $this->belongsToMany(Product::class);
     }
 
+    /** Industries this category is recommended for. */
+    public function industries(): BelongsToMany
+    {
+        return $this->belongsToMany(Industry::class);
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('image')->singleFile();

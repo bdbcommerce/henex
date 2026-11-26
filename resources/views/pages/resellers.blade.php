@@ -12,7 +12,7 @@
 <section class="bg-neutral-950 text-white py-12">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
         <x-site.breadcrumb :items="[
-            [__('site.nav.home'), LaravelLocalization::getLocalizedURL(app()->getLocale(), route('home'))],
+            [__('site.nav.home'), route('home')],
             [__('site.nav.where_to_buy'), null],
         ]" dark />
 
@@ -66,7 +66,7 @@
                 {{ __('site.resellers.become_reseller_subtitle') }}
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="{{ LaravelLocalization::getLocalizedURL(app()->getLocale(), route('contact')) }}"
+                <a href="{{ route('contact') }}"
                    class="bg-brand hover:bg-brand-dark text-white font-bold py-4 px-8 rounded-xl transition text-lg">
                     {{ __('site.resellers.contact_us') }}
                 </a>

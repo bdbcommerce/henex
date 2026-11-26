@@ -6,24 +6,20 @@
 
     <title>@yield('title', 'HENEX Uzbekistan — ' . __('site.official_distributor'))</title>
 
-    {{-- Page-specific meta (OG, description, canonical, hreflang) --}}
+    {{-- Page-specific meta (OG, description, canonical) --}}
     @hasSection('meta')
         @yield('meta')
     @else
-        <meta name="description" content="Official distributor of HENEX barcode scanners in Uzbekistan. Official warranty, technical support, fast delivery.">
+        <meta name="description" content="{{ __('site.about.meta_description') }}">
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:title" content="HENEX Uzbekistan — Official Barcode Scanner Distributor">
-        <meta property="og:description" content="Official distributor of HENEX barcode scanners in Uzbekistan. Warranty, technical support, fast delivery.">
+        <meta property="og:title" content="HENEX Uzbekistan — {{ __('site.official_distributor') }}">
+        <meta property="og:description" content="{{ __('site.about.meta_description') }}">
         <meta property="og:image" content="{{ asset('images/henex-og.jpg') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta property="og:site_name" content="HENEX Uzbekistan">
         <meta property="twitter:card" content="summary_large_image">
-        <meta property="twitter:url" content="{{ url()->current() }}">
-        <meta property="twitter:title" content="HENEX Uzbekistan — Official Barcode Scanner Distributor">
-        <meta property="twitter:description" content="Official distributor of HENEX barcode scanners in Uzbekistan.">
-        <meta property="twitter:image" content="{{ asset('images/henex-og.jpg') }}">
         <link rel="canonical" href="{{ url()->current() }}">
     @endif
 
@@ -31,345 +27,381 @@
     @yield('schema')
 
     @include('partials.seo-meta')
+    @include('partials.favicons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="bg-white text-neutral-950 font-sans" x-data="{ mobileOpen: false }">
 
-{{-- ─── TOP UTILITY BAR ─────────────────────────────────────────────────── --}}
-<div class="bg-neutral-900 text-gray-300 text-xs py-2">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        <div class="flex items-center gap-2 sm:gap-5">
-            <a href="tel:+998901234567" class="flex items-center gap-1.5 hover:text-white transition">
-                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"></path></svg>
-                +998 90 123 45 67
-            </a>
-            <a href="mailto:info@henex.uz" class="hidden sm:flex items-center gap-1.5 hover:text-white transition">
-                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path></svg>
-                info@henex.uz
-            </a>
+@php
+    $locale      = app()->getLocale();
+    $sitePhone   = settings('site_phone');
+    $siteEmail   = settings('site_email');
+    $telegramUrl = settings('social_telegram');
+    $telHref     = $sitePhone ? 'tel:' . preg_replace('/[^\d+]/', '', $sitePhone) : null;
+    $hasBottomBar = View::hasSection('bottom_bar');
+    $socials = array_filter([
+        'Telegram'  => $telegramUrl,
+        'WhatsApp'  => settings('social_whatsapp'),
+        'Instagram' => settings('social_instagram'),
+        'YouTube'   => settings('social_youtube'),
+    ]);
+    $navLink = fn (bool $active) => 'px-3 py-2 text-sm font-medium rounded-md transition ' . ($active ? 'text-brand-dark' : 'text-neutral-700 hover:text-ink');
+@endphp
+
+<body class="bg-white font-sans text-ink antialiased"
+      x-data="{ mobileOpen: false, searchOpen: false, megaOpen: null }"
+      @keydown.escape.window="searchOpen = false; megaOpen = null; mobileOpen = false"
+      :class="(mobileOpen || searchOpen) && 'overflow-hidden lg:overflow-auto'">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+    {{ __('site.ui.skip') }}
+</a>
+
+{{-- ─── UTILITY BAR ─────────────────────────────────────────────────────── --}}
+<div class="bg-ink text-neutral-300 text-xs">
+    <div class="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div class="flex min-w-0 items-center gap-5">
+            @if($sitePhone)
+                <a href="{{ $telHref }}" class="flex items-center gap-1.5 font-mono tracking-tight hover:text-white transition">
+                    <x-site.icon name="phone" class="h-3.5 w-3.5 text-brand" />{{ $sitePhone }}
+                </a>
+            @endif
+            @if($siteEmail)
+                <a href="mailto:{{ $siteEmail }}" class="hidden items-center gap-1.5 hover:text-white transition sm:flex">
+                    <x-site.icon name="mail" class="h-3.5 w-3.5 text-brand" />{{ $siteEmail }}
+                </a>
+            @endif
+            <span class="hidden items-center gap-1.5 text-neutral-400 md:flex">
+                <x-site.icon name="clock" class="h-3.5 w-3.5" />{{ settings('working_hours', __('site.contact.working_hours_default')) }}
+            </span>
         </div>
 
         {{-- Locale switcher --}}
-        <div class="flex items-center gap-3">
+        <div class="flex shrink-0 items-center" role="group" aria-label="{{ __('site.ui.language') }}">
             @foreach(['uz' => "O'z", 'ru' => 'Рус', 'en' => 'Eng'] as $code => $label)
                 <form action="{{ route('locale.set', $code) }}" method="POST" class="inline">
                     @csrf
-                    <button type="submit"
-                        class="text-xs font-semibold {{ app()->getLocale() === $code ? 'text-brand' : 'hover:text-white' }} transition cursor-pointer bg-transparent border-0 p-0">
+                    <button type="submit" @if($locale === $code) aria-current="true" @endif
+                            class="cursor-pointer rounded px-2 py-1 font-semibold transition {{ $locale === $code ? 'bg-white/10 text-white' : 'text-neutral-400 hover:text-white' }}">
                         {{ $label }}
                     </button>
                 </form>
-                @if (!$loop->last)<span class="text-gray-600">|</span>@endif
             @endforeach
         </div>
     </div>
 </div>
 
-{{-- ─── MAIN HEADER ──────────────────────────────────────────────────────── --}}
-<header class="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+{{-- ─── HEADER ───────────────────────────────────────────────────────────── --}}
+<header class="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur" @mouseleave="megaOpen = null">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
         {{-- Logo --}}
-        <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0">
-            <span class="text-2xl font-extrabold text-brand tracking-tight">HENEX</span>
-            <span class="hidden sm:block text-xs text-gray-500 leading-tight">Uzbekistan<br>Official Distributor</span>
+        <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5" aria-label="HENEX Uzbekistan">
+            <x-site.logo class="h-[22px] w-auto" />
+            <span class="hidden border-l border-line pl-2.5 font-mono text-[10px] uppercase leading-tight tracking-widest text-neutral-500 sm:block">Uzbekistan</span>
         </a>
 
         {{-- Desktop nav --}}
-        <nav class="hidden lg:flex items-center gap-1">
-
-            <a href="{{ route('home') }}"
-               class="px-4 py-2 text-sm font-medium rounded-md {{ request()->routeIs('home') ? 'text-brand' : 'text-gray-700 hover:text-brand' }} transition">
-                {{ __('site.nav.home') }}
-            </a>
-
-            {{-- Products mega-dropdown --}}
-            <div class="relative" x-data="{ open: false }" @mouseenter="open=true" @mouseleave="open=false">
-                <button class="flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-md {{ request()->routeIs('products.*') ? 'text-brand' : 'text-gray-700 hover:text-brand' }} transition">
-                    {{ __('site.nav.products') }}
-                    <svg class="w-4 h-4 transition" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-
-                <div x-show="open" x-transition:enter="transition ease-out duration-150"
-                     x-transition:enter-start="opacity-0 -translate-y-1"
-                     x-transition:enter-end="opacity-100 translate-y-0"
-                     class="absolute top-full left-0 w-64 z-50 pt-1">
-                    <div class="bg-white rounded-xl shadow-xl border border-gray-100 py-2">
-                        <a href="{{ route('products.index') }}"
-                           class="block px-5 py-2.5 text-sm font-semibold text-brand hover:bg-orange-50 transition border-b border-gray-100 mb-1">
-                            {{ __('site.nav.all_products') ?? 'All Products' }} →
-                        </a>
-                        @foreach($categories ?? [] as $category)
-                            <a href="{{ route('products.category', $category->slug) }}"
-                               class="block px-5 py-2 text-sm text-gray-700 hover:text-brand hover:bg-gray-50 transition">
-                                {{ $category->getTranslation('name', app()->getLocale()) }}
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-
-            {{-- Industries dropdown --}}
-            <div class="relative" x-data="{ open: false }" @mouseenter="open=true" @mouseleave="open=false">
-                <button class="flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-md text-gray-700 hover:text-brand transition">
-                    {{ __('site.nav.industries') ?? 'Industries' }}
-                    <svg class="w-4 h-4 transition" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-
-                <div x-show="open" x-transition:enter="transition ease-out duration-150"
-                     x-transition:enter-start="opacity-0 -translate-y-1"
-                     x-transition:enter-end="opacity-100 translate-y-0"
-                     class="absolute top-full left-0 w-56 z-50 pt-1">
-                    <div class="bg-white rounded-xl shadow-xl border border-gray-100 py-2">
-                        @foreach([
-                            'retail'        => ['site.industry.retail',        'Retail'],
-                            'medical'       => ['site.industry.medical',        'Medical'],
-                            'government'    => ['site.industry.government',     'Government'],
-                            'manufacturing' => ['site.industry.manufacturing',  'Manufacturing'],
-                            'logistics'     => ['site.industry.logistics',      'Warehousing & Logistics'],
-                            'transport'     => ['site.industry.transport',      'Traffic & Self-service'],
-                        ] as $slug => [$key, $default])
-                            <a href="{{ route('products.index', ['industry' => $slug]) }}"
-                               class="block px-5 py-2 text-sm text-gray-700 hover:text-brand hover:bg-gray-50 transition">
-                                {{ __($key) !== $key ? __($key) : $default }}
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-
-            <a href="{{ route('news.index') }}"
-               class="px-4 py-2 text-sm font-medium rounded-md {{ request()->routeIs('news.*') ? 'text-brand' : 'text-gray-700 hover:text-brand' }} transition">
-                {{ __('site.nav.news') }}
-            </a>
-
-            <a href="{{ route('about') }}"
-               class="px-4 py-2 text-sm font-medium rounded-md {{ request()->routeIs('about') ? 'text-brand' : 'text-gray-700 hover:text-brand' }} transition">
-                {{ __('site.nav.about') }}
-            </a>
-
-            <a href="{{ route('contact') }}"
-               class="px-4 py-2 text-sm font-medium rounded-md {{ request()->routeIs('contact') ? 'text-brand' : 'text-gray-700 hover:text-brand' }} transition">
-                {{ __('site.nav.contact') }}
-            </a>
+        <nav class="hidden items-center lg:flex" aria-label="{{ __('site.ui.menu') }}">
+            <button type="button" @mouseenter="megaOpen = 'products'" @click="megaOpen = megaOpen === 'products' ? null : 'products'"
+                    :aria-expanded="megaOpen === 'products'"
+                    class="{{ $navLink(request()->routeIs('products.*')) }} flex items-center gap-1">
+                {{ __('site.nav.products') }}
+                <x-site.icon name="chevron-down" class="h-3.5 w-3.5 transition" ::class="megaOpen === 'products' && 'rotate-180'" />
+            </button>
+            <button type="button" @mouseenter="megaOpen = 'industries'" @click="megaOpen = megaOpen === 'industries' ? null : 'industries'"
+                    :aria-expanded="megaOpen === 'industries'"
+                    class="{{ $navLink(false) }} flex items-center gap-1">
+                {{ __('site.nav.industries') }}
+                <x-site.icon name="chevron-down" class="h-3.5 w-3.5 transition" ::class="megaOpen === 'industries' && 'rotate-180'" />
+            </button>
+            <a href="{{ route('resellers') }}" @mouseenter="megaOpen = null" class="{{ $navLink(request()->routeIs('resellers')) }}">{{ __('site.nav.where_to_buy') }}</a>
+            <a href="{{ route('news.index') }}" @mouseenter="megaOpen = null" class="{{ $navLink(request()->routeIs('news.*')) }}">{{ __('site.nav.news') }}</a>
+            <a href="{{ route('about') }}" @mouseenter="megaOpen = null" class="{{ $navLink(request()->routeIs('about')) }}">{{ __('site.nav.about') }}</a>
+            <a href="{{ route('contact') }}" @mouseenter="megaOpen = null" class="{{ $navLink(request()->routeIs('contact')) }}">{{ __('site.nav.contact') }}</a>
         </nav>
 
-        {{-- Right side: WHERE TO BUY + mobile toggle --}}
-        <div class="flex items-center gap-3">
-            <a href="{{ route('resellers') }}"
-               class="hidden sm:inline-flex items-center gap-1.5 bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"></path></svg>
-                {{ __('site.nav.where_to_buy') }}
+        {{-- Actions --}}
+        <div class="flex items-center gap-1 sm:gap-2">
+            <button type="button" @click="searchOpen = true; megaOpen = null; $nextTick(() => $refs.searchInput.focus())"
+                    aria-label="{{ __('site.ui.search') }}"
+                    class="rounded-lg p-2.5 text-neutral-700 transition hover:bg-surface hover:text-ink">
+                <x-site.icon name="search" />
+            </button>
+
+            <a :href="$store.compare.url" x-show="$store.compare.ids.length" x-cloak
+               aria-label="{{ __('site.compare.title') }}"
+               class="relative rounded-lg p-2.5 text-neutral-700 transition hover:bg-surface hover:text-ink">
+                <x-site.icon name="compare" />
+                <span class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 font-mono text-[10px] font-medium text-ink"
+                      x-text="$store.compare.ids.length"></span>
             </a>
 
-            {{-- Mobile hamburger --}}
-            <button @click="mobileOpen = !mobileOpen"
-                    class="lg:hidden p-2 rounded-md text-gray-700 hover:text-brand hover:bg-gray-100 transition"
-                    :aria-expanded="mobileOpen">
-                <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-                <svg x-show="mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
+            <a href="{{ route('contact') }}" class="btn btn-primary ml-1 hidden sm:inline-flex">
+                {{ __('site.cta.request_quote') }}
+            </a>
+
+            <button type="button" @click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen" aria-label="{{ __('site.ui.menu') }}"
+                    class="rounded-lg p-2.5 text-neutral-700 transition hover:bg-surface hover:text-ink lg:hidden">
+                <x-site.icon name="menu" class="h-6 w-6" x-show="!mobileOpen" />
+                <x-site.icon name="close" class="h-6 w-6" x-show="mobileOpen" x-cloak />
             </button>
         </div>
     </div>
 
-    {{-- Mobile menu --}}
-    <div x-show="mobileOpen"
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0 -translate-y-2"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         class="lg:hidden border-t border-gray-100 bg-white"
-         @click.away="mobileOpen = false">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1" x-data="{ catOpen: false }">
-            <a href="{{ route('home') }}" @click="mobileOpen=false"
-               class="px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-brand transition">
-                {{ __('site.nav.home') }}
-            </a>
-
-            <div>
-                <button @click="catOpen = !catOpen"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-brand transition">
-                    {{ __('site.nav.products') }}
-                    <svg class="w-4 h-4 transition" :class="catOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div x-show="catOpen" class="pl-4 mt-1 flex flex-col gap-1">
-                    <a href="{{ route('products.index') }}" @click="mobileOpen=false"
-                       class="px-4 py-2 text-sm font-semibold text-brand hover:bg-orange-50 rounded-lg transition">
-                        All Products
-                    </a>
+    {{-- Mega menu: products --}}
+    <div x-show="megaOpen === 'products'" x-cloak
+         x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+         class="absolute inset-x-0 top-full hidden border-b border-line bg-white shadow-[0_30px_60px_-30px_rgb(11_14_19/0.3)] lg:block">
+        <div class="mx-auto grid max-w-7xl grid-cols-12 gap-8 px-8 py-8">
+            <div class="col-span-8">
+                <p class="eyebrow mb-4">{{ __('site.ui.by_category') }}</p>
+                <div class="grid grid-cols-2 gap-x-8">
                     @foreach($categories ?? [] as $category)
-                        <a href="{{ route('products.category', $category->slug) }}" @click="mobileOpen=false"
-                           class="px-4 py-2 text-sm text-gray-600 hover:text-brand hover:bg-gray-50 rounded-lg transition">
-                            {{ $category->getTranslation('name', app()->getLocale()) }}
+                        <a href="{{ route('products.category', $category->slug) }}"
+                           class="group flex items-center justify-between gap-4 border-b border-line py-3 text-sm font-medium text-ink transition hover:border-ink">
+                            <span class="flex items-center gap-3 group-hover:text-brand-dark"><x-site.icon :name="$category->slug" class="h-5 w-5 text-neutral-500 group-hover:text-brand-dark" />{{ $category->getTranslation('name', $locale) }}</span>
+                            <span class="font-mono text-xs text-neutral-400">{{ str_pad((string) ($category->products_count ?? 0), 2, '0', STR_PAD_LEFT) }}</span>
                         </a>
                     @endforeach
                 </div>
+                <a href="{{ route('products.index') }}" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-dark hover:text-ink">
+                    {{ __('site.nav.all_products') }} <x-site.icon name="arrow-right" class="h-4 w-4" />
+                </a>
             </div>
-
-            <a href="{{ route('resellers') }}" @click="mobileOpen=false"
-               class="px-4 py-3 rounded-lg text-sm font-medium text-brand bg-orange-50 hover:bg-orange-100 transition">
-                {{ __('site.nav.where_to_buy') }}
-            </a>
-
-            {{-- Industries mobile --}}
-            <div x-data="{ indOpen: false }">
-                <button @click="indOpen = !indOpen"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-brand transition">
-                    {{ __('site.nav.industries') ?? 'Industries' }}
-                    <svg class="w-4 h-4 transition" :class="indOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div x-show="indOpen" class="pl-4 mt-1 flex flex-col gap-1">
-                    @foreach([
-                        'retail'        => 'Retail',
-                        'medical'       => 'Medical',
-                        'government'    => 'Government',
-                        'manufacturing' => 'Manufacturing',
-                        'logistics'     => 'Warehousing & Logistics',
-                        'transport'     => 'Traffic & Self-service',
-                    ] as $slug => $label)
-                        <a href="{{ route('products.index', ['industry' => $slug]) }}" @click="mobileOpen=false"
-                           class="px-4 py-2 text-sm text-gray-600 hover:text-brand hover:bg-gray-50 rounded-lg transition">
-                            {{ $label }}
-                        </a>
-                    @endforeach
+            <div class="col-span-4">
+                <div class="bg-grid flex h-full flex-col rounded-2xl bg-ink p-6 text-white">
+                    <p class="text-lg font-bold leading-snug">{{ __('site.ui.help_title') }}</p>
+                    <p class="mt-2 text-sm text-neutral-400">{{ __('site.ui.help_text') }}</p>
+                    <a href="{{ route('contact') }}" class="btn btn-primary mt-auto self-start">{{ __('site.cta.request_quote') }}</a>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <a href="{{ route('news.index') }}" @click="mobileOpen=false"
-               class="px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-brand transition">
-                {{ __('site.nav.news') }}
-            </a>
+    {{-- Mega menu: industries --}}
+    <div x-show="megaOpen === 'industries'" x-cloak
+         x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+         class="absolute inset-x-0 top-full hidden border-b border-line bg-white shadow-[0_30px_60px_-30px_rgb(11_14_19/0.3)] lg:block">
+        <div class="mx-auto max-w-7xl px-8 py-8">
+            <p class="eyebrow mb-4">{{ __('site.ui.by_industry') }}</p>
+            <div class="grid grid-cols-3 gap-3">
+                @foreach($industries ?? [] as $industry)
+                    <a href="{{ route('products.index', ['industry' => $industry->slug]) }}"
+                       class="group flex items-center gap-3 rounded-xl border border-line p-4 text-sm font-medium text-ink transition hover:border-ink">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-surface text-ink transition group-hover:bg-brand">
+                            <x-site.icon :name="$industry->slug" />
+                        </span>
+                        {{ $industry->getTranslation('name', $locale) }}
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </div>
 
-            <a href="{{ route('about') }}" @click="mobileOpen=false"
-               class="px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-brand transition">
-                {{ __('site.nav.about') }}
-            </a>
+    {{-- Search overlay --}}
+    <div x-show="searchOpen" x-cloak x-transition.opacity
+         class="absolute inset-x-0 top-0 border-b border-line bg-white shadow-xl">
+        <form action="{{ route('products.index') }}" method="GET" role="search"
+              class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+            <x-site.icon name="search" class="h-5 w-5 text-neutral-400" />
+            <input x-ref="searchInput" type="search" name="q" autocomplete="off" enterkeyhint="search"
+                   placeholder="{{ __('site.ui.search_placeholder') }}" aria-label="{{ __('site.ui.search') }}"
+                   class="h-full flex-1 border-0 bg-transparent p-0 text-base text-ink placeholder:text-neutral-400 focus:ring-0">
+            <button type="submit" class="btn btn-dark btn-sm">{{ __('site.ui.search') }}</button>
+            <button type="button" @click="searchOpen = false" aria-label="{{ __('site.ui.close') }}"
+                    class="rounded-lg p-2.5 text-neutral-500 hover:bg-surface hover:text-ink">
+                <x-site.icon name="close" />
+            </button>
+        </form>
+    </div>
 
-            <a href="{{ route('contact') }}" @click="mobileOpen=false"
-               class="px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-brand transition">
-                {{ __('site.nav.contact') }}
-            </a>
+    {{-- Mobile menu --}}
+    <div x-show="mobileOpen" x-cloak
+         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+         class="absolute inset-x-0 top-full max-h-[calc(100dvh-6.25rem)] overflow-y-auto overscroll-contain border-b border-line bg-white lg:hidden">
+        <div class="flex flex-col px-4 py-3" x-data="{ section: null }">
+            @php $mobileRow = 'flex w-full items-center justify-between border-b border-line px-1 py-3.5 text-base font-medium text-ink'; @endphp
+
+            <button type="button" @click="section = section === 'cat' ? null : 'cat'" :aria-expanded="section === 'cat'" class="{{ $mobileRow }}">
+                {{ __('site.nav.products') }}
+                <x-site.icon name="chevron-down" class="h-4 w-4 transition" ::class="section === 'cat' && 'rotate-180'" />
+            </button>
+            <div x-show="section === 'cat'" x-cloak class="border-b border-line bg-surface px-3 py-2">
+                <a href="{{ route('products.index') }}" class="block py-2.5 text-sm font-semibold text-brand-dark">{{ __('site.nav.all_products') }}</a>
+                @foreach($categories ?? [] as $category)
+                    <a href="{{ route('products.category', $category->slug) }}" class="flex items-baseline justify-between py-2.5 text-sm text-neutral-700">
+                        {{ $category->getTranslation('name', $locale) }}
+                        <span class="font-mono text-xs text-neutral-400">{{ $category->products_count ?? 0 }}</span>
+                    </a>
+                @endforeach
+            </div>
+
+            <button type="button" @click="section = section === 'ind' ? null : 'ind'" :aria-expanded="section === 'ind'" class="{{ $mobileRow }}">
+                {{ __('site.nav.industries') }}
+                <x-site.icon name="chevron-down" class="h-4 w-4 transition" ::class="section === 'ind' && 'rotate-180'" />
+            </button>
+            <div x-show="section === 'ind'" x-cloak class="border-b border-line bg-surface px-3 py-2">
+                @foreach($industries ?? [] as $industry)
+                    <a href="{{ route('products.index', ['industry' => $industry->slug]) }}" class="block py-2.5 text-sm text-neutral-700">
+                        {{ $industry->getTranslation('name', $locale) }}
+                    </a>
+                @endforeach
+            </div>
+
+            <a href="{{ route('resellers') }}" class="{{ $mobileRow }}">{{ __('site.nav.where_to_buy') }}</a>
+            <a href="{{ route('news.index') }}" class="{{ $mobileRow }}">{{ __('site.nav.news') }}</a>
+            <a href="{{ route('about') }}" class="{{ $mobileRow }}">{{ __('site.nav.about') }}</a>
+            <a href="{{ route('contact') }}" class="{{ $mobileRow }}">{{ __('site.nav.contact') }}</a>
+
+            <div class="grid grid-cols-2 gap-3 py-4">
+                <a href="{{ route('contact') }}" class="btn btn-primary {{ $sitePhone ? '' : 'col-span-2' }}">{{ __('site.cta.request_quote') }}</a>
+                @if($sitePhone)
+                    <a href="{{ $telHref }}" class="btn btn-outline"><x-site.icon name="phone" class="h-4 w-4" />{{ __('site.ui.call') }}</a>
+                @endif
+            </div>
         </div>
     </div>
 </header>
 
 {{-- ─── MAIN CONTENT ─────────────────────────────────────────────────────── --}}
-<main class="min-h-screen">
+<main id="main" class="min-h-[60vh]">
     @yield('content')
 </main>
 
 {{-- ─── FOOTER ───────────────────────────────────────────────────────────── --}}
-<footer class="bg-neutral-900 text-gray-300 mt-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+<footer class="bg-ink text-neutral-400 {{ $hasBottomBar ? 'pb-20 lg:pb-0' : '' }}">
+    <div class="barcode-rule text-ink-line" aria-hidden="true"></div>
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-12">
 
-            {{-- Brand column --}}
-            <div>
-                <span class="text-2xl font-extrabold text-brand">HENEX</span>
-                <p class="mt-3 text-sm leading-relaxed">{{ __('site.official_distributor') }}<br>Uzbekistan</p>
-                <p class="mt-4 text-xs text-gray-500">HENEX (Guangzhou) Technology Co., Ltd</p>
-                <div class="mt-5 flex items-center gap-4">
-                    <a href="#" aria-label="Telegram" class="hover:text-white transition">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                    </a>
-                    <a href="#" aria-label="WhatsApp" class="hover:text-white transition">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-                    </a>
+            <div class="col-span-2 lg:col-span-4">
+                <div class="flex items-center gap-2.5">
+                    <x-site.logo class="h-[22px] w-auto" />
                 </div>
+                <p class="mt-4 max-w-xs text-sm leading-relaxed">{{ __('site.about.subtitle') }}</p>
+                <p class="mt-3 font-mono text-[11px] uppercase tracking-wider text-neutral-500">HENEX (Guangzhou) Technology Co., Ltd</p>
+
+                @if($socials)
+                    <div class="mt-5 flex flex-wrap gap-2">
+                        @foreach($socials as $label => $href)
+                            <a href="{{ $href }}" target="_blank" rel="noopener"
+                               class="inline-flex items-center gap-1.5 rounded-lg border border-ink-line px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-white hover:text-white">
+                                <x-site.icon :name="strtolower($label)" class="h-4 w-4" />{{ $label }}
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
-            {{-- Products column --}}
-            <div>
-                <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{{ __('site.nav.products') }}</h4>
-                <ul class="space-y-2 text-sm">
+            <div class="lg:col-span-3">
+                <h2 class="eyebrow eyebrow-light mb-4">{{ __('site.nav.products') }}</h2>
+                <ul class="space-y-2.5 text-sm">
                     @foreach($categories ?? [] as $category)
-                        <li>
-                            <a href="{{ route('products.category', $category->slug) }}"
-                               class="hover:text-white transition">
-                                {{ $category->getTranslation('name', app()->getLocale()) }}
-                            </a>
-                        </li>
+                        <li><a href="{{ route('products.category', $category->slug) }}" class="transition hover:text-white">{{ $category->getTranslation('name', $locale) }}</a></li>
                     @endforeach
                 </ul>
             </div>
 
-            {{-- Regions column --}}
-            <div>
-                <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{{ __('site.regions') ?? 'Regions' }}</h4>
-                <ul class="space-y-2 text-sm">
-                    @foreach($regions ?? [] as $region)
-                        <li>
-                            <a href="{{ route('resellers') }}?region={{ $region->slug }}" class="hover:text-white transition">
-                                {{ $region->getTranslation('name', app()->getLocale()) }}
-                            </a>
-                        </li>
+            <div class="lg:col-span-2">
+                <h2 class="eyebrow eyebrow-light mb-4">{{ __('site.nav.industries') }}</h2>
+                <ul class="space-y-2.5 text-sm">
+                    @foreach($industries ?? [] as $industry)
+                        <li><a href="{{ route('products.index', ['industry' => $industry->slug]) }}" class="transition hover:text-white">{{ $industry->getTranslation('name', $locale) }}</a></li>
                     @endforeach
-                    <li>
-                        <a href="{{ route('resellers') }}" class="text-brand hover:text-brand-light transition font-medium">
-                            {{ __('site.nav.where_to_buy') }} →
-                        </a>
-                    </li>
+                </ul>
+                <ul class="mt-6 space-y-2.5 border-t border-ink-line pt-6 text-sm">
+                    <li><a href="{{ route('resellers') }}" class="transition hover:text-white">{{ __('site.nav.where_to_buy') }}</a></li>
+                    <li><a href="{{ route('news.index') }}" class="transition hover:text-white">{{ __('site.nav.news') }}</a></li>
+                    <li><a href="{{ route('about') }}" class="transition hover:text-white">{{ __('site.nav.about') }}</a></li>
                 </ul>
             </div>
 
-            {{-- Contact column --}}
-            <div>
-                <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{{ __('site.nav.contact') }}</h4>
+            <div class="col-span-2 lg:col-span-3">
+                <h2 class="eyebrow eyebrow-light mb-4">{{ __('site.nav.contact') }}</h2>
                 <ul class="space-y-3 text-sm">
-                    <li>
-                        <a href="tel:+998901234567" class="flex items-center gap-2 hover:text-white transition">
-                            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"></path></svg>
-                            +998 90 123 45 67
-                        </a>
-                    </li>
-                    <li>
-                        <a href="mailto:info@henex.uz" class="flex items-center gap-2 hover:text-white transition">
-                            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path></svg>
-                            info@henex.uz
-                        </a>
-                    </li>
-                    <li class="pt-2">
-                        <a href="{{ route('contact') }}"
-                           class="inline-block bg-brand hover:bg-brand-dark text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-                            {{ __('site.nav.contact') }}
-                        </a>
-                    </li>
+                    @if($sitePhone)
+                        <li><a href="{{ $telHref }}" class="flex items-center gap-2.5 font-mono text-base text-white transition hover:text-brand"><x-site.icon name="phone" class="h-4 w-4 text-brand" />{{ $sitePhone }}</a></li>
+                    @endif
+                    @if($phone2 = settings('site_phone2'))
+                        <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone2) }}" class="flex items-center gap-2.5 font-mono text-white transition hover:text-brand"><x-site.icon name="phone" class="h-4 w-4 text-brand" />{{ $phone2 }}</a></li>
+                    @endif
+                    @if($siteEmail)
+                        <li><a href="mailto:{{ $siteEmail }}" class="flex items-center gap-2.5 transition hover:text-white"><x-site.icon name="mail" class="h-4 w-4 text-brand" />{{ $siteEmail }}</a></li>
+                    @endif
+                    @if($address = settings('address_' . $locale))
+                        <li class="flex gap-2.5"><x-site.icon name="pin" class="mt-0.5 h-4 w-4 text-brand" /><span>{{ $address }}</span></li>
+                    @endif
+                    <li class="flex items-center gap-2.5"><x-site.icon name="clock" class="h-4 w-4 text-brand" />{{ settings('working_hours', __('site.contact.working_hours_default')) }}</li>
                 </ul>
+                <a href="{{ route('contact') }}" class="btn btn-primary mt-6">{{ __('site.cta.request_quote') }}</a>
             </div>
         </div>
 
-        <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-            <p>&copy; {{ date('Y') }} HENEX Uzbekistan. {{ __('site.all_rights_reserved') ?? 'All rights reserved.' }}</p>
-            <nav class="flex items-center gap-3 sm:gap-6">
-                <a href="{{ route('about') }}" class="hover:text-white transition">{{ __('site.nav.about') }}</a>
-                <a href="{{ route('contact') }}" class="hover:text-white transition">{{ __('site.nav.contact') }}</a>
-                <a href="{{ route('resellers') }}" class="hover:text-white transition">{{ __('site.nav.where_to_buy') }}</a>
-            </nav>
+        <div class="mt-12 flex flex-col items-start justify-between gap-3 border-t border-ink-line pt-6 text-xs text-neutral-500 sm:flex-row sm:items-center">
+            <p>&copy; {{ date('Y') }} HENEX Uzbekistan. {{ __('site.all_rights_reserved') }}</p>
+            <p class="font-mono uppercase tracking-wider">{{ __('site.official_distributor') }}</p>
         </div>
     </div>
 </footer>
 
+{{-- Compare tray (not on the compare page itself) --}}
+@unless(request()->routeIs('compare'))
+<div x-data x-show="$store.compare.ids.length" x-cloak x-transition.opacity
+     class="fixed inset-x-0 z-40 flex justify-center px-4 pointer-events-none {{ $hasBottomBar ? 'bottom-20 lg:bottom-5' : 'bottom-5' }}">
+    <div class="pointer-events-auto flex items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-sm text-white shadow-2xl ring-1 ring-white/10">
+        <span class="hidden sm:inline">{{ __('site.compare.selected') }}</span>
+        <span class="font-mono text-brand"><span x-text="$store.compare.ids.length"></span>/4</span>
+        <span x-show="$store.compare.full" x-cloak class="text-xs text-brand-light">{{ __('site.compare.limit') }}</span>
+        <button type="button" @click="$store.compare.clear()" class="text-xs text-neutral-400 underline-offset-2 hover:text-white hover:underline">{{ __('site.compare.clear') }}</button>
+        <a :href="$store.compare.url" class="btn btn-primary btn-sm rounded-full">{{ __('site.compare.open') }}</a>
+    </div>
+</div>
+
+@endunless
+
 {{-- Telegram floating button --}}
-@if($telegramUrl = settings('social_telegram'))
-<a href="{{ $telegramUrl }}" target="_blank" rel="noopener"
-   class="fixed bottom-6 right-6 z-50 bg-[#26A5E4] hover:bg-[#1a94d4] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition hover:scale-110"
-   aria-label="Telegram">
-    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+@if($telegramUrl)
+<a href="{{ $telegramUrl }}" target="_blank" rel="noopener" aria-label="{{ __('site.ui.telegram') }}"
+   class="fixed right-5 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#229ED9] text-white shadow-lg transition hover:scale-105 {{ $hasBottomBar ? 'bottom-36 lg:bottom-5' : 'bottom-20 sm:bottom-5' }}">
+    <x-site.icon name="telegram" class="h-6 w-6" />
 </a>
 @endif
 
+@yield('bottom_bar')
+
+<script>
+    // Comparison list: kept in localStorage so it survives page loads (max 4 models).
+    document.addEventListener('alpine:init', () => {
+        Alpine.store('compare', {
+            ids: [],
+            max: 4,
+            full: false,
+            init() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('henex_compare') || '[]');
+                    this.ids = Array.isArray(saved) ? saved.filter(Number.isInteger).slice(0, this.max) : [];
+                } catch (e) { this.ids = []; }
+            },
+            has(id) { return this.ids.includes(id); },
+            toggle(id) {
+                if (this.has(id)) {
+                    this.ids = this.ids.filter(i => i !== id);
+                } else if (this.ids.length < this.max) {
+                    this.ids = [...this.ids, id];
+                } else {
+                    this.full = true;
+                    setTimeout(() => this.full = false, 2500);
+                }
+                this.save();
+            },
+            set(ids) { this.ids = ids.slice(0, this.max); this.save(); },
+            clear() { this.ids = []; this.save(); },
+            save() { try { localStorage.setItem('henex_compare', JSON.stringify(this.ids)); } catch (e) {} },
+            get url() { return @js(route('compare')) + '?ids=' + this.ids.join(','); },
+        });
+    });
+</script>
 @livewireScripts
 </body>
 </html>

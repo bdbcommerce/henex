@@ -2,7 +2,7 @@
 <meta name="keywords" content="barcode scanner, HENEX, Uzbekistan, shtrix-kod, сканер, бизнес">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#E63329">
+<meta name="theme-color" content="#0B0E13">
 
 <!-- Note: Hreflang tags omitted for cookie-based localization -->
 

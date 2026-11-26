@@ -22,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
             if (! $view->offsetExists('categories')) {
                 $view->with('categories', SiteData::categories());
             }
+            if (! $view->offsetExists('industries')) {
+                $view->with('industries', SiteData::industries());
+            }
             if (! $view->offsetExists('regions')) {
                 $view->with('regions', SiteData::regions());
             }

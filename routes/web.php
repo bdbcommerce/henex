@@ -19,6 +19,7 @@ Route::get('/', [\App\Http\Controllers\HomeController::class, 'index'])->name('h
 // Products
 Route::get('/products', [\App\Http\Controllers\ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product:slug}', [\App\Http\Controllers\ProductController::class, 'show'])->name('products.show');
+Route::get('/compare', [\App\Http\Controllers\ProductController::class, 'compare'])->name('compare');
 Route::get('/category/{slug}', [\App\Http\Controllers\ProductController::class, 'category'])->name('products.category');
 
 // Where to Buy / Resellers
@@ -27,6 +28,10 @@ Route::get('/where-to-buy', [\App\Http\Controllers\ResellerController::class, 'i
 // News / Articles
 Route::get('/news', [\App\Http\Controllers\ArticleController::class, 'index'])->name('news.index');
 Route::get('/news/{article:slug}', [\App\Http\Controllers\ArticleController::class, 'show'])->name('news.show');
+
+// Support / knowledge base (public, no login)
+Route::get('/support', [\App\Http\Controllers\SupportController::class, 'index'])->name('support.index');
+Route::get('/support/{article:slug}', [\App\Http\Controllers\SupportController::class, 'show'])->name('support.show');
 
 // Contact
 Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'index'])->name('contact');
@@ -42,6 +47,11 @@ Route::post('/set-locale/{locale}', [\App\Http\Controllers\LocaleController::cla
 
 // Sitemap
 Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
+
+// Icon set catalogue (design reference, local only)
+if (app()->environment('local')) {
+    Route::view('/_icons', 'pages.dev.icons')->name('dev.icons');
+}
 
 // Admin authentication
 Route::middleware('guest')->group(function () {

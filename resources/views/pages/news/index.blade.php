@@ -12,7 +12,7 @@
 <section class="bg-neutral-950 text-white py-12">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
         <x-site.breadcrumb :items="[
-            [__('site.nav.home'), LaravelLocalization::getLocalizedURL(app()->getLocale(), route('home'))],
+            [__('site.nav.home'), route('home')],
             [__('site.nav.news'), null],
         ]" dark />
 
@@ -60,7 +60,7 @@
         @if($articles->currentPage() === 1 && $articles->isNotEmpty())
         @php $featured = $articles->first(); @endphp
         <div class="mb-10">
-            <a href="{{ LaravelLocalization::getLocalizedURL(app()->getLocale(), route('news.show', $featured->slug)) }}"
+            <a href="{{ route('news.show', $featured->slug) }}"
                class="group grid grid-cols-1 lg:grid-cols-2 gap-0 bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
                 {{-- Image --}}
                 <div class="aspect-video lg:aspect-auto lg:min-h-[320px] overflow-hidden bg-gray-100">
@@ -70,9 +70,7 @@
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     @else
                     <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand/20 to-brand/5">
-                        <svg class="w-20 h-20 text-brand/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-                        </svg>
+                        <x-site.icon name="news" class="w-20 h-20 text-brand/30" />
                     </div>
                     @endif
                 </div>
@@ -94,9 +92,7 @@
                     </p>
                     <span class="inline-flex items-center text-brand font-bold text-sm gap-1">
                         {{ __('site.news.read_more') }}
-                        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                        </svg>
+                        <x-site.icon name="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </span>
                 </div>
             </a>
@@ -106,7 +102,7 @@
         {{-- Rest of articles --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach($articles->skip($articles->currentPage() === 1 ? 1 : 0) as $article)
-            <a href="{{ LaravelLocalization::getLocalizedURL(app()->getLocale(), route('news.show', $article->slug)) }}"
+            <a href="{{ route('news.show', $article->slug) }}"
                class="group bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-shadow flex flex-col">
                 {{-- Cover --}}
                 <div class="aspect-video overflow-hidden bg-gray-100">
@@ -116,9 +112,7 @@
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     @else
                     <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-50">
-                        <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-                        </svg>
+                        <x-site.icon name="news" class="w-12 h-12 text-gray-300" />
                     </div>
                     @endif
                 </div>
@@ -137,9 +131,7 @@
                     </p>
                     <div class="mt-4 flex items-center text-brand text-sm font-semibold gap-1">
                         {{ __('site.news.read_more') }}
-                        <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                        </svg>
+                        <x-site.icon name="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
                 </div>
             </a>

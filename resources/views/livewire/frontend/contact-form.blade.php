@@ -11,27 +11,27 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('site.form.name') }} <span class="text-red-500">*</span></label>
-                <input wire:model="name" type="text" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-sm @error('name') border-red-400 @enderror">
+                <input wire:model="name" type="text" autocomplete="name" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-base sm:text-sm @error('name') border-red-400 @enderror">
                 @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('site.form.company') }}</label>
-                <input wire:model="company" type="text" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-sm">
+                <input wire:model="company" type="text" autocomplete="organization" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-base sm:text-sm">
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('site.form.phone') }} <span class="text-red-500">*</span></label>
-                <input wire:model="phone" type="tel" placeholder="+998 __ ___ __ __" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-sm @error('phone') border-red-400 @enderror">
+                <input wire:model="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 __ ___ __ __" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-base sm:text-sm @error('phone') border-red-400 @enderror">
                 @error('phone')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('site.form.email') }}</label>
-                <input wire:model="email" type="email" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-sm @error('email') border-red-400 @enderror">
+                <input wire:model="email" type="email" autocomplete="email" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-base sm:text-sm @error('email') border-red-400 @enderror">
                 @error('email')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
         </div>
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('site.form.product') }}</label>
-            <select wire:model="product_id" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-sm">
+            <select wire:model="product_id" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-base sm:text-sm">
                 <option value="">— {{ __('site.form.product_optional') }} —</option>
                 @foreach($products as $product)
                 <option value="{{ $product->id }}">{{ $product->getTranslation('name', app()->getLocale()) }}</option>
@@ -40,7 +40,7 @@
         </div>
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('site.form.message') }}</label>
-            <textarea wire:model="message" rows="4" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-sm"></textarea>
+            <textarea wire:model="message" rows="4" class="w-full rounded-xl border-gray-300 shadow-sm focus:ring-brand focus:border-brand text-base sm:text-sm"></textarea>
         </div>
         <button type="submit"
                 class="w-full bg-brand hover:bg-brand-dark text-white font-bold py-3.5 px-6 rounded-xl transition text-base flex items-center justify-center gap-2">
