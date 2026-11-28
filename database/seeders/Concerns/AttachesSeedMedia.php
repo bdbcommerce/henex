@@ -2,6 +2,8 @@
 
 namespace Database\Seeders\Concerns;
 
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
@@ -10,12 +12,62 @@ use Spatie\MediaLibrary\HasMedia;
  * Media is stored flat in storage/app/public/images/ (FlatPathGenerator), so a
  * file name that already exists there would be overwritten. Pass a $prefix
  * (e.g. "category-") when the seed file names are not already unique.
+ *
+ * A file that is already in storage/app/public/images/ (uploaded by hand, e.g.
+ * through the hosting panel) is only registered in the database — nothing is
+ * copied, so seeding works on hosts where PHP cannot write to that folder.
  */
 trait AttachesSeedMedia
 {
     protected function mediaPath(string $relative = ''): string
     {
         return database_path('seeders/media' . ($relative !== '' ? '/' . ltrim($relative, '/') : ''));
+    }
+
+    /** Folder on the media disk that holds every media file (see FlatPathGenerator). */
+    protected function mediaDiskPath(string $fileName = ''): string
+    {
+        $root = (string) config('filesystems.disks.' . config('media-library.disk_name') . '.root');
+
+        return $root . DIRECTORY_SEPARATOR . 'images' . ($fileName !== '' ? DIRECTORY_SEPARATOR . $fileName : '');
+    }
+
+    /**
+     * Creates the media record for a file that is already on the media disk, together
+     * with whichever of the model's conversions ("{name}-{conversion}.webp") are there too.
+     */
+    private function registerUploadedMedia(HasMedia $model, string $collection, string $fileName): void
+    {
+        $disk = config('media-library.disk_name');
+        $base = pathinfo($fileName, PATHINFO_FILENAME);
+
+        $media = $model->media()->make([
+            'uuid' => (string) Str::uuid(),
+            'collection_name' => $collection,
+            'name' => $base,
+            'file_name' => $fileName,
+            'mime_type' => File::mimeType($this->mediaDiskPath($fileName)) ?: 'image/jpeg',
+            'disk' => $disk,
+            'conversions_disk' => $disk,
+            'size' => filesize($this->mediaDiskPath($fileName)),
+            'manipulations' => [],
+            'custom_properties' => [],
+            'generated_conversions' => [],
+            'responsive_images' => [],
+        ]);
+
+        $model->registerMediaConversions($media);
+        $generated = [];
+        foreach ($model->mediaConversions as $conversion) {
+            if ($conversion->shouldBePerformedOn($collection)
+                && is_file($this->mediaDiskPath($conversion->getConversionFile($media)))) {
+                $generated[$conversion->getName()] = true;
+            }
+        }
+        $model->mediaConversions = [];
+
+        $media->generated_conversions = $generated;
+        $media->save();
     }
 
     /**
@@ -30,6 +82,11 @@ trait AttachesSeedMedia
         $attached = 0;
         foreach ((array) $files as $file) {
             $path = $this->mediaPath("{$folder}/{$file}");
+            if (is_file($this->mediaDiskPath($prefix . basename($file)))) {
+                $this->registerUploadedMedia($model, $collection, $prefix . basename($file));
+                $attached++;
+                continue;
+            }
             if (! is_file($path)) {
                 $this->command?->warn("  Missing seed image: media/{$folder}/{$file}");
                 continue;
@@ -56,8 +113,7 @@ trait AttachesSeedMedia
     /** Repeats the failed copy by hand and returns the operating-system error, or null if it works. */
     private function diskWriteError(string $source, string $fileName): ?string
     {
-        $root = (string) config('filesystems.disks.' . config('media-library.disk_name') . '.root');
-        $dir = $root . DIRECTORY_SEPARATOR . 'images';
+        $dir = $this->mediaDiskPath();
         $target = $dir . DIRECTORY_SEPARATOR . $fileName;
         $probe = $target . '.seed-probe';
         $user = function_exists('posix_geteuid')

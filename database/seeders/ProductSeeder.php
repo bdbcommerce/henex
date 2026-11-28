@@ -28,7 +28,8 @@ class ProductSeeder extends Seeder
     /**
      * Explicit gallery per SKU — file names inside database/seeders/media/products/,
      * in display order (the first one is the main image). Products not listed here
-     * fall back to every "{slug}-{n}.jpg" file in that folder.
+     * fall back to every "{slug}-{n}.jpg" file in that folder or already uploaded
+     * to storage/app/public/images/.
      */
     private array $images = [
         'H500' => ['h500-1.jpg', 'h500-2.jpg', 'h500-3.jpg'],
@@ -39,7 +40,12 @@ class ProductSeeder extends Seeder
     {
         $items = json_decode(file_get_contents(database_path('seeders/data/henex-products.json')), true);
         $categories = Category::all()->keyBy('slug');
-        $imageFiles = collect(glob($this->mediaPath('products/*.jpg')));
+        // Seed folder plus anything already uploaded to the media disk (see AttachesSeedMedia).
+        $imageFiles = collect(glob($this->mediaPath('products/*.jpg')) ?: [])
+            ->merge(glob($this->mediaDiskPath('*.jpg')) ?: [])
+            ->map(fn ($path) => basename($path))
+            ->unique()
+            ->values();
 
         foreach ($items as $index => $item) {
             $name = $item['name'];
@@ -86,7 +92,7 @@ class ProductSeeder extends Seeder
 
             $imageNames = $this->images[$name] ?? $this->imagesBySlug($imageFiles, $slug);
             if (empty($imageNames)) {
-                $this->command?->warn("  No local images found for {$name} ({$slug}-*.jpg)");
+                $this->command?->warn("  No images found for {$name} ({$slug}-*.jpg)");
             }
             $this->attachSeedMedia($product, 'gallery', 'products', $imageNames);
 
@@ -104,7 +110,6 @@ class ProductSeeder extends Seeder
         $pattern = '/^' . preg_quote($slug, '/') . '-\d+\.jpg$/';
 
         return $imageFiles
-            ->map(fn ($path) => basename($path))
             ->filter(fn ($file) => preg_match($pattern, $file))
             ->sort(fn ($a, $b) => strnatcmp($a, $b))
             ->values()
