@@ -42,9 +42,44 @@ trait AttachesSeedMedia
                 $attached++;
             } catch (\Throwable $e) {
                 $this->command?->warn("  Image failed (media/{$folder}/{$file}): {$e->getMessage()}");
+                $this->reportDiskProblem($prefix . basename($file));
             }
         }
 
         return $attached;
+    }
+
+    /**
+     * "Disk named `public` cannot be accessed" only means the write returned false
+     * (the disk has 'throw' => false), so work out and print the actual reason once.
+     */
+    private function reportDiskProblem(string $fileName): void
+    {
+        static $reported = false;
+        if ($reported) {
+            return;
+        }
+        $reported = true;
+
+        $root = (string) config('filesystems.disks.' . config('media-library.disk_name') . '.root');
+        $dir = $root . DIRECTORY_SEPARATOR . 'images';
+        $target = $dir . DIRECTORY_SEPARATOR . $fileName;
+        $user = function_exists('posix_geteuid')
+            ? (posix_getpwuid(posix_geteuid())['name'] ?? (string) posix_geteuid())
+            : get_current_user();
+        $free = @disk_free_space(is_dir($dir) ? $dir : dirname($root));
+
+        $reason = match (true) {
+            ! is_dir($root) => "{$root} does not exist — create it (mkdir -p) and make it writable",
+            ! is_dir($dir) && ! is_writable($root) => "{$root} is not writable by user '{$user}', so images/ cannot be created",
+            is_dir($dir) && ! is_writable($dir) => "{$dir} is not writable by user '{$user}'",
+            is_file($target) && ! is_writable($target) => "{$target} already exists and is not writable by user '{$user}'",
+            $free !== false && $free < 20 * 1024 * 1024 => 'the disk is full (' . round($free / 1048576, 1) . ' MB free)',
+            default => "no permission problem found on {$dir} (user '{$user}', "
+                . ($free === false ? 'free space unknown' : round($free / 1048576) . ' MB free')
+                . ') — most likely the hosting account quota or inode limit is exhausted',
+        };
+
+        $this->command?->error("  Cannot write media: {$reason}");
     }
 }
