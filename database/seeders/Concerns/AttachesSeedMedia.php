@@ -41,45 +41,48 @@ trait AttachesSeedMedia
                     ->toMediaCollection($collection);
                 $attached++;
             } catch (\Throwable $e) {
-                $this->command?->warn("  Image failed (media/{$folder}/{$file}): {$e->getMessage()}");
-                $this->reportDiskProblem($prefix . basename($file));
+                // "Disk named `public` cannot be accessed" only means the write returned
+                // false (the disk has 'throw' => false), so find the real OS error. The
+                // rest of this model's files would fail the same way — stop here.
+                $why = $this->diskWriteError($path, $prefix . basename($file)) ?? $e->getMessage();
+                $this->command?->error("  Images skipped (media/{$folder}/{$file}): {$why}");
+                break;
             }
         }
 
         return $attached;
     }
 
-    /**
-     * "Disk named `public` cannot be accessed" only means the write returned false
-     * (the disk has 'throw' => false), so work out and print the actual reason once.
-     */
-    private function reportDiskProblem(string $fileName): void
+    /** Repeats the failed copy by hand and returns the operating-system error, or null if it works. */
+    private function diskWriteError(string $source, string $fileName): ?string
     {
-        static $reported = false;
-        if ($reported) {
-            return;
-        }
-        $reported = true;
-
         $root = (string) config('filesystems.disks.' . config('media-library.disk_name') . '.root');
         $dir = $root . DIRECTORY_SEPARATOR . 'images';
         $target = $dir . DIRECTORY_SEPARATOR . $fileName;
+        $probe = $target . '.seed-probe';
         $user = function_exists('posix_geteuid')
             ? (posix_getpwuid(posix_geteuid())['name'] ?? (string) posix_geteuid())
             : get_current_user();
-        $free = @disk_free_space(is_dir($dir) ? $dir : dirname($root));
 
-        $reason = match (true) {
-            ! is_dir($root) => "{$root} does not exist — create it (mkdir -p) and make it writable",
-            ! is_dir($dir) && ! is_writable($root) => "{$root} is not writable by user '{$user}', so images/ cannot be created",
-            is_dir($dir) && ! is_writable($dir) => "{$dir} is not writable by user '{$user}'",
-            is_file($target) && ! is_writable($target) => "{$target} already exists and is not writable by user '{$user}'",
-            $free !== false && $free < 20 * 1024 * 1024 => 'the disk is full (' . round($free / 1048576, 1) . ' MB free)',
-            default => "no permission problem found on {$dir} (user '{$user}', "
-                . ($free === false ? 'free space unknown' : round($free / 1048576) . ' MB free')
-                . ') — most likely the hosting account quota or inode limit is exhausted',
-        };
+        $error = null;
+        set_error_handler(function (int $level, string $message) use (&$error): bool {
+            $error ??= $message;
 
-        $this->command?->error("  Cannot write media: {$reason}");
+            return true;
+        });
+        try {
+            $ok = (is_dir($dir) || mkdir($dir, 0755, true)) && copy($source, $probe);
+            if ($ok && is_file($target) && ! is_writable($target)) {
+                $ok = false;
+                $error = "{$target} already exists and is not writable";
+            }
+            if (is_file($probe)) {
+                unlink($probe);
+            }
+        } finally {
+            restore_error_handler();
+        }
+
+        return $ok ? null : "cannot write to {$dir} as user '{$user}' — " . ($error ?? 'unknown error');
     }
 }
