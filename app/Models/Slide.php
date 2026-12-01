@@ -11,7 +11,8 @@ use Spatie\Translatable\HasTranslations;
  * Homepage slide, of one of two kinds:
  *  - "banner": our hero layout (texts, two buttons, image). Exactly one is the base slide
  *    (is_base): the original homepage banner, always first, never deleted or hidden.
- *  - "image": a wide 16:5 picture in the strip under the hero. The henex.cn banners are
+ *  - "image": a wide 16:5 picture shown in the same hero carousel, after the banner-layout
+ *    slides (desktop only; on a phone it would be a thin strip). The henex.cn banners are
  *    image slides marked is_protected: they can be edited, hidden and copied, not deleted.
  */
 class Slide extends Model implements HasMedia
@@ -66,6 +67,51 @@ class Slide extends Model implements HasMedia
     public function imageUrl(): ?string
     {
         return $this->getFirstMediaUrl('slide') ?: ($this->default_image ? asset($this->default_image) : null);
+    }
+
+    /** Local file of the slide's picture, for reading its colours; null when there is none. */
+    public function imagePath(): ?string
+    {
+        $path = $this->getFirstMedia('slide')?->getPath() ?: ($this->default_image ? public_path($this->default_image) : null);
+
+        return $path && is_file($path) ? $path : null;
+    }
+
+    /**
+     * Average colour of the picture's top and bottom edges ("#rrggbb"). An image slide fills the
+     * hero box with it, so a 16:5 banner sits in the taller box without visible bands.
+     * Cached per file and modification time; dark ink when the file cannot be read.
+     */
+    public function edgeColor(): string
+    {
+        $fallback = '#0b0d12';
+        $path = $this->imagePath();
+        if (! $path || ! function_exists('imagecreatefromstring')) {
+            return $fallback;
+        }
+
+        return cache()->rememberForever('slide-edge:' . md5($path . '|' . filemtime($path)), function () use ($path, $fallback) {
+            $image = @imagecreatefromstring((string) file_get_contents($path));
+            if (! $image) {
+                return $fallback;
+            }
+
+            [$w, $h] = [imagesx($image), imagesy($image)];
+            $sum = [0, 0, 0];
+            $n = 0;
+            foreach ([1, $h - 2] as $y) {
+                for ($k = 0; $k < 24; $k++) {
+                    $c = imagecolorsforindex($image, imagecolorat($image, (int) (($w - 1) * $k / 23), max(0, $y)));
+                    $sum[0] += $c['red'];
+                    $sum[1] += $c['green'];
+                    $sum[2] += $c['blue'];
+                    $n++;
+                }
+            }
+            imagedestroy($image);
+
+            return vsprintf('#%02x%02x%02x', array_map(fn ($v) => (int) round($v / $n), $sum));
+        });
     }
 
     /** Turns a stored link ("/products" or a full URL) into an href; null when empty or not a plain web link. */

@@ -1,24 +1,41 @@
 {{--
-    Homepage hero: every active slide in the banner layout, base slide first (Admin → Slides).
-    Slides are stacked in one grid cell so the section keeps the height of the tallest one.
+    Homepage hero carousel (Admin → Slides). Banner-layout slides come first (the base slide leads),
+    then the wide image banners (the henex.cn ones by default).
+    Banner-layout slides are stacked in one grid cell, so the box keeps the height of the tallest;
+    an image banner covers that box, centred on its own edge colour. Image banners are shown from
+    tablet width up (on a phone a 16:5 picture is a thin strip) and each is fetched only when its
+    turn comes, because the henex.cn ones are 1.5–2 MB animations.
     Variables: $slides, $heroProduct, $heroImage, $productCount, $regionCount, $locale.
 --}}
-@php $slideCount = $slides->count(); @endphp
+@php
+    $slideCount = $slides->count();
+    $isImage = $slides->map(fn ($slide) => $slide->isImage())->values();
+    $layoutCount = $isImage->reject(fn ($image) => $image)->count();
+@endphp
 
 <section class="bg-grid relative overflow-hidden bg-ink text-white"
          @if($slideCount > 1)
          x-data="{
-             i: 0, n: {{ $slideCount }}, timer: null,
-             go(k) { this.i = (k + this.n) % this.n; this.play() },
-             play() { this.stop(); this.timer = setInterval(() => { this.i = (this.i + 1) % this.n }, 7000) },
+             i: 0, n: {{ $slideCount }}, timer: null, img: @js($isImage), seen: { 0: true },
+             wide: window.matchMedia('(min-width: 768px)'),
+             usable(k) { return ! this.img[k] || this.wide.matches },
+             show(k) { this.i = k; this.seen[k] = true },
+             step(d) {
+                 let k = this.i;
+                 for (let t = 0; t < this.n; t++) { k = (k + d + this.n) % this.n; if (this.usable(k)) return this.show(k) }
+             },
+             go(k) { if (this.usable(k)) this.show(k); this.play() },
+             play() { this.stop(); this.timer = setInterval(() => this.step(1), 7000) },
              stop() { clearInterval(this.timer) },
          }"
-         x-init="if (! window.matchMedia('(prefers-reduced-motion: reduce)').matches) play()"
+         x-init="wide.addEventListener('change', () => { if (! usable(i)) show(0) });
+                 if (! window.matchMedia('(prefers-reduced-motion: reduce)').matches) play()"
          @mouseenter="stop()" @mouseleave="play()" @focusin="stop()" @focusout="play()"
          aria-roledescription="carousel"
          @endif>
     <div class="mx-auto grid max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8 lg:py-24">
         @foreach($slides as $slide)
+            @continue($slide->isImage())
             @php
                 $eyebrow   = $slide->getTranslation('eyebrow', $locale);
                 $title     = $slide->getTranslation('title', $locale);
@@ -114,21 +131,39 @@
         @endforeach
     </div>
 
+    {{-- Wide image banners: cover the whole hero box --}}
+    @foreach($slides as $slide)
+        @continue(! $slide->isImage())
+        @php
+            $href = \App\Models\Slide::href($slide->link);
+            $tag = $href ? 'a' : 'div';
+        @endphp
+        <{{ $tag }} @if($href) href="{{ $href }}" @endif
+            class="pointer-events-none absolute inset-0 hidden items-center justify-center opacity-0 transition-opacity duration-700 md:flex"
+            style="background-color: {{ $slide->edgeColor() }}"
+            :class="{ 'pointer-events-none opacity-0': i !== {{ $loop->index }} }"
+            :inert="i !== {{ $loop->index }}"
+            role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} / {{ $slideCount }}">
+            <img :src="seen[{{ $loop->index }}] ? @js($slide->imageUrl()) : null" alt="{{ $slide->getTranslation('title', $locale) }}"
+                 width="1920" height="600" decoding="async" class="max-h-full w-full max-w-[1920px] object-contain">
+        </{{ $tag }}>
+    @endforeach
+
     @if($slideCount > 1)
-        <div class="relative mx-auto flex max-w-7xl items-center gap-3 px-4 pb-8 sm:px-6 lg:px-8">
-            <button type="button" @click="go(i - 1)" aria-label="{{ __('site.home.prev_slide') }}"
-                    class="flex h-9 w-9 items-center justify-center rounded-full border border-ink-line text-white transition hover:border-white">
+        <div class="relative z-10 mx-auto max-w-7xl items-center gap-3 px-4 pb-8 sm:px-6 lg:px-8 {{ $layoutCount > 1 ? 'flex' : 'hidden md:flex' }}">
+            <button type="button" @click="step(-1); play()" aria-label="{{ __('site.home.prev_slide') }}"
+                    class="flex h-9 w-9 items-center justify-center rounded-full border border-ink-line bg-ink/70 text-white backdrop-blur transition hover:border-white">
                 <x-site.icon name="arrow-right" class="h-4 w-4 rotate-180" />
             </button>
-            <button type="button" @click="go(i + 1)" aria-label="{{ __('site.home.next_slide') }}"
-                    class="flex h-9 w-9 items-center justify-center rounded-full border border-ink-line text-white transition hover:border-white">
+            <button type="button" @click="step(1); play()" aria-label="{{ __('site.home.next_slide') }}"
+                    class="flex h-9 w-9 items-center justify-center rounded-full border border-ink-line bg-ink/70 text-white backdrop-blur transition hover:border-white">
                 <x-site.icon name="arrow-right" class="h-4 w-4" />
             </button>
-            <div class="ml-2 flex items-center gap-2">
+            <div class="ml-2 flex items-center gap-2 rounded-full bg-ink/70 px-3 py-2 backdrop-blur">
                 @foreach($slides as $slide)
                     <button type="button" @click="go({{ $loop->index }})" aria-label="{{ $loop->iteration }} / {{ $slideCount }}"
-                            class="h-1.5 rounded-full transition-all {{ $loop->first ? 'w-8 bg-brand' : 'w-4 bg-ink-line' }}"
-                            :class="{ 'w-8 bg-brand': i === {{ $loop->index }}, 'w-4 bg-ink-line': i !== {{ $loop->index }} }"></button>
+                            class="h-1.5 rounded-full transition-all {{ $slide->isImage() ? 'hidden md:block' : '' }} {{ $loop->first ? 'w-8 bg-brand' : 'w-4 bg-neutral-500' }}"
+                            :class="{ 'w-8 bg-brand': i === {{ $loop->index }}, 'w-4 bg-neutral-500': i !== {{ $loop->index }} }"></button>
                 @endforeach
             </div>
         </div>
