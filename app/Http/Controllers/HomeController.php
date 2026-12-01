@@ -14,7 +14,8 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $hasSlides = Slide::where('is_active', true)->exists();
+        // Hero slides in the banner layout; the base slide (the original banner) is always first.
+        $slides = Slide::where('is_active', true)->ordered()->with('media')->get();
 
         $featuredProducts = Product::where('is_featured', true)
             ->where('is_active', true)
@@ -52,7 +53,7 @@ class HomeController extends Controller
             ->get();
 
         return view('pages.home', [
-            'hasSlides'        => $hasSlides,
+            'slides'           => $slides,
             'featuredProducts' => $featuredProducts,
             'categoryCovers'   => $categoryCovers,
             'specAttributes'   => $specAttributes,

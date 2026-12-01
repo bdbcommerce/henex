@@ -58,7 +58,7 @@
                         class="px-4 py-2 text-gray-600 rounded-lg hover:bg-gray-100 transition font-medium">
                     Cancel
                 </button>
-                <button type="button" @click="wire.call('delete', deleteId); deleteId = null"
+                <button type="button" @click="$wire.call('delete', deleteId); deleteId = null"
                         class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium">
                     Delete
                 </button>

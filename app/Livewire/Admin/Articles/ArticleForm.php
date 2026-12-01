@@ -1,17 +1,17 @@
 <?php
 namespace App\Livewire\Admin\Articles;
+use App\Livewire\Admin\Concerns\PicksServerImage;
 use App\Models\Article;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 class ArticleForm extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, PicksServerImage;
 
     public ?Article $article = null;
     public array $form = ['slug'=>'','type'=>'news','is_published'=>false,'published_at'=>'',
         'title'=>['uz'=>'','ru'=>'','en'=>''],'excerpt'=>['uz'=>'','ru'=>'','en'=>''],
         'content'=>['uz'=>'','ru'=>'','en'=>''],'meta_title'=>['uz'=>'','ru'=>'','en'=>''],'meta_description'=>['uz'=>'','ru'=>'','en'=>'']];
-    public $cover = null;
     public function mount(?Article $article = null): void
     {
         if ($article?->exists) {
@@ -28,7 +28,6 @@ class ArticleForm extends Component
         $this->validate([
             'form.title.uz' => 'required|min:2',
             'form.type'     => 'required|in:news,blog,guide',
-            'cover'         => 'nullable|image|max:4096',
         ], [
             'form.title.uz.required' => 'Title (Uzbek) is required.',
         ]);
@@ -48,11 +47,7 @@ class ArticleForm extends Component
         foreach (['title','excerpt','content','meta_title','meta_description'] as $f) $this->article->setTranslations($f, $this->form[$f]);
         $this->article->save();
 
-        if ($this->cover) {
-            $this->article->addMedia($this->cover->getRealPath())
-                ->usingFileName(time() . '_' . $this->cover->getClientOriginalName())
-                ->toMediaCollection('cover');
-        }
+        $this->attachPickedImage($this->article, 'cover');
 
         session()->flash('success', 'Article saved successfully.');
         $this->redirect(route('admin.articles.index'));

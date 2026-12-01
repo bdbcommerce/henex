@@ -202,6 +202,8 @@ return [
     ],
 
     'home' => [
+        'prev_slide' => 'Previous slide',
+        'next_slide' => 'Next slide',
         'hero_eyebrow'        => 'Official distributor · Uzbekistan',
         'hero_title'          => 'Barcode scanners that keep the queue moving',
         'hero_subtitle'       => 'HENEX 1D and 2D scanners for shops, pharmacies, warehouses and production lines. Official warranty and service in Tashkent.',

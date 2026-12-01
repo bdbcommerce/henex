@@ -12,24 +12,11 @@
         </div>
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
             <label class="text-xs font-semibold text-gray-500 block mb-2">Cover Image</label>
-            <div class="flex items-center gap-4">
-                @if($cover)
-                    <img src="{{ $cover->temporaryUrl() }}" class="w-28 h-16 object-cover rounded-lg border border-gray-200">
-                @elseif($article?->exists && $article->hasMedia('cover'))
-                    <img src="{{ $article->getFirstMediaUrl('cover') }}" class="w-28 h-16 object-cover rounded-lg border border-gray-200">
-                @else
-                    <div class="w-28 h-16 rounded-lg bg-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-300 text-xs">No image</div>
-                @endif
-                <div class="flex-1">
-                    <input type="file" wire:model="cover" accept="image/*"
-                           class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand/10 file:text-brand hover:file:bg-brand/20 transition">
-                    <div wire:loading wire:target="cover" class="text-xs text-gray-400 mt-1">Uploading…</div>
-                    @error('cover') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                    @if($article?->exists && $article->hasMedia('cover'))
-                        <button type="button" wire:click="removeCover" wire:confirm="Remove this cover image?" class="text-xs text-red-500 hover:text-red-700 mt-1">Remove current image</button>
-                    @endif
-                </div>
-            </div>
+            @include('livewire.admin.partials.image-picker', [
+                'currentUrl'   => $article?->exists ? $article->getFirstMediaUrl('cover') : null,
+                'removeAction' => 'removeCover',
+                'previewClass' => 'w-28 h-16',
+            ])
         </div>
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
             <div class="flex gap-2 mb-5 border-b border-gray-200">@foreach(['uz'=>"O'zbek",'ru'=>'Русский','en'=>'English'] as $code => $label)<button type="button" @click="locale='{{ $code }}'" :class="locale==='{{ $code }}' ? 'border-b-2 border-brand text-brand font-semibold' : 'text-gray-400'" class="pb-2 px-3 text-sm transition">{{ $label }}</button>@endforeach</div>

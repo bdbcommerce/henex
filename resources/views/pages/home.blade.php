@@ -28,71 +28,7 @@
 @section('content')
 
 {{-- ===== HERO ===== --}}
-@if($hasSlides)
-    @livewire('frontend.hero-slider')
-@else
-<section class="bg-grid relative overflow-hidden bg-ink text-white">
-    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-24">
-
-        <div class="lg:col-span-7">
-            <p class="eyebrow eyebrow-light">{{ __('site.home.hero_eyebrow') }}</p>
-            <h1 class="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-                {{ __('site.home.hero_title') }}
-            </h1>
-            <p class="mt-6 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
-                {{ __('site.home.hero_subtitle') }}
-            </p>
-
-            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="{{ route('products.index') }}" class="btn btn-lg btn-primary">
-                    {{ __('site.home.hero_cta') }} <x-site.icon name="arrow-right" class="h-4 w-4" />
-                </a>
-                <a href="{{ route('resellers') }}" class="btn btn-lg btn-ghost-light">
-                    <x-site.icon name="pin" class="h-4 w-4" /> {{ __('site.nav.where_to_buy') }}
-                </a>
-            </div>
-
-            <dl class="mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-ink-line pt-6">
-                <div>
-                    <dd class="font-mono text-3xl font-medium tracking-tight text-white sm:text-4xl">{{ $productCount }}</dd>
-                    <dt class="mt-1 text-xs leading-snug text-neutral-400 sm:text-sm">{{ __('site.home.stat_models') }}</dt>
-                </div>
-                <div>
-                    <dd class="font-mono text-3xl font-medium tracking-tight text-white sm:text-4xl">{{ $regionCount }}</dd>
-                    <dt class="mt-1 text-xs leading-snug text-neutral-400 sm:text-sm">{{ __('site.home.stat_regions') }}</dt>
-                </div>
-                <div>
-                    <dd class="font-mono text-3xl font-medium tracking-tight text-white sm:text-4xl">1–2</dd>
-                    <dt class="mt-1 text-xs leading-snug text-neutral-400 sm:text-sm">{{ __('site.home.stat_warranty') }}</dt>
-                </div>
-            </dl>
-        </div>
-
-        {{-- Scan stage: the featured model under the aiming brackets --}}
-        @if($heroProduct && $heroImage)
-        <div class="lg:col-span-5">
-            <a href="{{ route('products.show', $heroProduct->slug) }}" class="group block">
-                <div class="viewfinder viewfinder-on relative aspect-square overflow-hidden rounded-3xl bg-white">
-                    <span class="scanline" aria-hidden="true"></span>
-                    <img src="{{ $heroImage }}" alt="{{ $heroProduct->getTranslation('name', $locale) }}"
-                         width="800" height="800" fetchpriority="high"
-                         class="h-full w-full object-contain p-10 transition-transform duration-700 group-hover:scale-[1.03]">
-                </div>
-                <div class="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-ink-line bg-ink-soft px-5 py-4">
-                    <div class="min-w-0">
-                        <p class="font-mono text-lg font-medium text-white">{{ $heroProduct->getTranslation('name', $locale) }}</p>
-                        <p class="truncate text-sm text-neutral-400">{{ $heroProduct->getTranslation('short_description', $locale) }}</p>
-                    </div>
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-ink transition-transform group-hover:translate-x-1">
-                        <x-site.icon name="arrow-right" class="h-4 w-4" />
-                    </span>
-                </div>
-            </a>
-        </div>
-        @endif
-    </div>
-</section>
-@endif
+@include('pages.partials.hero')
 
 {{-- ===== TRUST PILLARS ===== --}}
 <section class="border-b border-line bg-white">

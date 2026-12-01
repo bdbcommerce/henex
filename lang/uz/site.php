@@ -202,6 +202,8 @@ return [
     ],
 
     'home' => [
+        'prev_slide' => 'Oldingi slayd',
+        'next_slide' => 'Keyingi slayd',
         'hero_eyebrow'        => 'Rasmiy tarqatuvchi · O\'zbekiston',
         'hero_title'          => 'Navbatni to\'xtatmaydigan shtrix-kod skanerlari',
         'hero_subtitle'       => 'Do\'kon, dorixona, ombor va ishlab chiqarish uchun HENEX 1D va 2D skanerlari. Rasmiy kafolat va Toshkentda servis.',
