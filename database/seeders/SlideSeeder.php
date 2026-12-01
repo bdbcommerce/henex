@@ -3,48 +3,40 @@
 namespace Database\Seeders;
 
 use App\Models\Slide;
-use Database\Seeders\Concerns\AttachesSeedMedia;
 use Illuminate\Database\Seeder;
 
 class SlideSeeder extends Seeder
 {
-    use AttachesSeedMedia;
-
     /**
-     * Homepage hero slides. 'image' is a file name inside database/seeders/media/slides/.
-     * A slide whose image file is missing is skipped, so the hero keeps its built-in
-     * fallback slides until real images are dropped in.
+     * Homepage hero. The only seeded slide is the base slide (the homepage banner): it is
+     * normally created by the slides migration, and this seeder puts it back if it is missing.
+     * It has no image of its own, so it shows the first featured product. Further slides are
+     * made in Admin → Slides by copying it.
      */
     public function run(): void
     {
-        $slides = [
-            [
-                'image' => 'slide-1.jpg',
-                'link' => '/uz/products',
-                'title' => ['uz' => 'HENEX shtrix-kod skanerlari', 'ru' => 'Сканеры штрих-кода HENEX', 'en' => 'HENEX barcode scanners'],
-                'subtitle' => ['uz' => "O'zbekistondagi rasmiy distribyutor", 'ru' => 'Официальный дистрибьютор в Узбекистане', 'en' => 'Official distributor in Uzbekistan'],
-                'button_text' => ['uz' => 'Mahsulotlar', 'ru' => 'Каталог', 'en' => 'Products'],
-            ],
-            [
-                'image' => 'slide-2.jpg',
-                'link' => '/uz/where-to-buy',
-                'title' => ['uz' => 'Hududingizda xarid qiling', 'ru' => 'Купить в вашем регионе', 'en' => 'Buy in your region'],
-                'subtitle' => ['uz' => "Barcha 14 hududda sotuvchilar", 'ru' => 'Дилеры во всех 14 регионах', 'en' => 'Resellers in all 14 regions'],
-                'button_text' => ['uz' => 'Qayerdan sotib olish', 'ru' => 'Где купить', 'en' => 'Where to buy'],
-            ],
-        ];
+        if (Slide::where('is_base', true)->exists()) {
+            $this->command?->info('  Base slide already exists.');
 
-        foreach ($slides as $i => $data) {
-            $image = $data['image'];
-            unset($data['image']);
-
-            if (! is_file($this->mediaPath("slides/{$image}"))) {
-                $this->command?->warn("  Skipped slide: media/slides/{$image} not found");
-                continue;
-            }
-
-            $slide = Slide::create($data + ['sort_order' => $i, 'is_active' => true]);
-            $this->attachSeedMedia($slide, 'slide', 'slides', $image, prefix: 'hero-');
+            return;
         }
+
+        $text = fn (string $key) => collect(['uz', 'ru', 'en'])->mapWithKeys(fn ($locale) => [$locale => trans($key, [], $locale)])->all();
+
+        $slide = new Slide([
+            'eyebrow'      => $text('site.home.hero_eyebrow'),
+            'title'        => $text('site.home.hero_title'),
+            'subtitle'     => $text('site.home.hero_subtitle'),
+            'button_text'  => $text('site.home.hero_cta'),
+            'link'         => '/products',
+            'button2_text' => $text('site.nav.where_to_buy'),
+            'link2'        => '/where-to-buy',
+            'sort_order'   => (int) Slide::min('sort_order') - 1,
+            'is_active'    => true,
+        ]);
+        $slide->is_base = true;   // not mass-assignable
+        $slide->save();
+
+        $this->command?->info('  Base slide created.');
     }
 }
