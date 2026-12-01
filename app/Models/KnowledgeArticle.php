@@ -49,7 +49,7 @@ class KnowledgeArticle extends Model implements HasMedia
         return $this->aiLines([
             'Support guide: ' . $this->aiText('title') . '.',
             $this->aiText('keywords') !== '' ? 'Use when the customer asks about: ' . $this->aiText('keywords') . '.' : '',
-            'Answer: ' . $this->aiText('answer', 900),
+            'Answer: ' . $this->aiText('answer', 3000),
             $this->getMedia('barcodes')->isNotEmpty() ? 'This guide has setting barcodes the customer must scan — send them to its page; never describe or invent a barcode.' : '',
             'Page: ' . route('support.show', $this->slug, false),
         ]);
