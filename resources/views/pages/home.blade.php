@@ -29,6 +29,7 @@
 
 {{-- ===== HERO ===== --}}
 @include('pages.partials.hero')
+@include('pages.partials.banner-strip')
 
 {{-- ===== TRUST PILLARS ===== --}}
 <section class="border-b border-line bg-white">

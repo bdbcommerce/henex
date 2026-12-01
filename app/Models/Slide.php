@@ -8,16 +8,24 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Translatable\HasTranslations;
 
 /**
- * Homepage hero slide. Exactly one slide is the "base" (is_base): the original homepage
- * banner. It is always shown first, and can be edited and copied but never deleted or hidden.
+ * Homepage slide, of one of two kinds:
+ *  - "banner": our hero layout (texts, two buttons, image). Exactly one is the base slide
+ *    (is_base): the original homepage banner, always first, never deleted or hidden.
+ *  - "image": a wide 16:5 picture in the strip under the hero. The henex.cn banners are
+ *    image slides marked is_protected: they can be edited, hidden and copied, not deleted.
  */
 class Slide extends Model implements HasMedia
 {
     use HasTranslations, InteractsWithMedia;
 
-    protected $fillable = ['sort_order', 'is_active', 'link', 'eyebrow', 'title', 'subtitle', 'button_text', 'button2_text', 'link2'];
+    public const KIND_BANNER = 'banner';
+    public const KIND_IMAGE = 'image';
 
-    protected $casts = ['is_base' => 'boolean', 'is_active' => 'boolean'];
+    protected $fillable = ['kind', 'sort_order', 'is_active', 'link', 'eyebrow', 'title', 'subtitle', 'button_text', 'button2_text', 'link2'];
+
+    protected $casts = ['is_base' => 'boolean', 'is_protected' => 'boolean', 'is_active' => 'boolean'];
+
+    protected $attributes = ['kind' => self::KIND_BANNER];
 
     public array $translatable = ['eyebrow', 'title', 'subtitle', 'button_text', 'button2_text'];
 
@@ -26,16 +34,38 @@ class Slide extends Model implements HasMedia
         static::saving(function (Slide $slide) {
             if ($slide->is_base) {
                 $slide->is_active = true;
+                $slide->kind = self::KIND_BANNER;
             }
         });
 
-        static::deleting(fn (Slide $slide) => ! $slide->is_base);
+        static::deleting(fn (Slide $slide) => ! $slide->is_base && ! $slide->is_protected);
     }
 
     /** Base slide first, then by sort order. */
     public function scopeOrdered($query)
     {
         return $query->orderByDesc('is_base')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function scopeKind($query, string $kind)
+    {
+        return $query->where('kind', $kind);
+    }
+
+    public function isImage(): bool
+    {
+        return $this->kind === self::KIND_IMAGE;
+    }
+
+    public function canBeDeleted(): bool
+    {
+        return ! $this->is_base && ! $this->is_protected;
+    }
+
+    /** The slide's picture: the one staff picked, else the built-in default (henex.cn banners), else null. */
+    public function imageUrl(): ?string
+    {
+        return $this->getFirstMediaUrl('slide') ?: ($this->default_image ? asset($this->default_image) : null);
     }
 
     /** Turns a stored link ("/products" or a full URL) into an href; null when empty or not a plain web link. */

@@ -27,7 +27,7 @@
                 $button2   = $slide->getTranslation('button2_text', $locale);
                 $href      = \App\Models\Slide::href($slide->link);
                 $href2     = \App\Models\Slide::href($slide->link2);
-                $ownImage  = $slide->getFirstMediaUrl('slide');
+                $ownImage  = $slide->imageUrl();
                 $heading   = $loop->first ? 'h1' : 'h2';
             @endphp
             <div class="col-start-1 row-start-1 grid items-center gap-10 transition-opacity duration-700 lg:grid-cols-12 lg:gap-12 {{ $loop->first ? '' : 'pointer-events-none opacity-0' }}"

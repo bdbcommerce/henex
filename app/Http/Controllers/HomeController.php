@@ -15,7 +15,10 @@ class HomeController extends Controller
     public function index(): View
     {
         // Hero slides in the banner layout; the base slide (the original banner) is always first.
-        $slides = Slide::where('is_active', true)->ordered()->with('media')->get();
+        $activeSlides = Slide::where('is_active', true)->ordered()->with('media')->get();
+        $slides = $activeSlides->where('kind', Slide::KIND_BANNER)->values();
+        // Wide image banners (the henex.cn ones by default) shown in the strip under the hero.
+        $imageBanners = $activeSlides->where('kind', Slide::KIND_IMAGE)->values();
 
         $featuredProducts = Product::where('is_featured', true)
             ->where('is_active', true)
@@ -54,6 +57,7 @@ class HomeController extends Controller
 
         return view('pages.home', [
             'slides'           => $slides,
+            'imageBanners'     => $imageBanners,
             'featuredProducts' => $featuredProducts,
             'categoryCovers'   => $categoryCovers,
             'specAttributes'   => $specAttributes,
