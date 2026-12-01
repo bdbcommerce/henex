@@ -5,6 +5,13 @@ use App\Models\Reseller;
 use Livewire\Component;
 class ResellerForm extends Component
 {
+    use \App\Livewire\Admin\Concerns\EditsAiPrompt;
+
+    protected function aiPromptModel(): ?\Illuminate\Database\Eloquent\Model
+    {
+        return $this->reseller?->exists ? $this->reseller : null;
+    }
+
     public ?Reseller $reseller = null;
     public array $form = ['region_id'=>'','name'=>'','type'=>'reseller','phone'=>'','phone2'=>'','email'=>'','website'=>'','is_active'=>true,'sort_order'=>0,'address'=>['uz'=>'','ru'=>'','en'=>''],'latitude'=>'','longitude'=>''];
     public function mount(?Reseller $reseller = null): void
@@ -39,6 +46,7 @@ class ResellerForm extends Component
         $this->reseller->fill($attributes);
         $this->reseller->setTranslations('address', $this->form['address']);
         $this->reseller->save();
+        $this->saveAiPrompt($this->reseller);
         session()->flash('success', 'Reseller saved successfully.');
         $this->redirect(route('admin.resellers.index'));
     }

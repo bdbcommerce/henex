@@ -9,6 +9,13 @@ use Livewire\Component;
 
 class IndustryForm extends Component
 {
+    use \App\Livewire\Admin\Concerns\EditsAiPrompt;
+
+    protected function aiPromptModel(): ?\Illuminate\Database\Eloquent\Model
+    {
+        return $this->industry?->exists ? $this->industry : null;
+    }
+
     public ?Industry $industry = null;
 
     public array $form = [
@@ -51,6 +58,8 @@ class IndustryForm extends Component
             'name'       => array_filter($this->form['name']),
         ])->save();
         $this->industry->categories()->sync($this->selectedCategories);
+
+        $this->saveAiPrompt($this->industry);
 
         session()->flash('success', 'Industry saved.');
         $this->redirect(route('admin.industries.index'));

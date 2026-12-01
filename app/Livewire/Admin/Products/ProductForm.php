@@ -12,6 +12,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class ProductForm extends Component
 {
+    use \App\Livewire\Admin\Concerns\EditsAiPrompt;
+
+    protected function aiPromptModel(): ?\Illuminate\Database\Eloquent\Model
+    {
+        return $this->product?->exists ? $this->product : null;
+    }
+
     use WithFileUploads;
 
     public ?Product $product = null;
@@ -297,6 +304,8 @@ class ProductForm extends Component
             Storage::disk('public')->delete($this->conversionPaths($file['path']));
         }
         $this->pickedFiles = [];
+
+        $this->saveAiPrompt($this->product);
 
         session()->flash('success', 'Product saved successfully.');
         $this->redirect(route('admin.products.index'), navigate: false);

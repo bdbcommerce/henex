@@ -43,14 +43,12 @@ return [
         'admin_chat_id'  => env('TELEGRAM_ADMIN_CHAT_ID'),   // inquiry notifications
     ],
 
-    // Any OpenAI-compatible chat-completions API. Default: Google Gemini (free tier).
-    // Groq:       https://api.groq.com/openai/v1/          model llama-3.3-70b-versatile
-    // OpenRouter: https://openrouter.ai/api/v1/            model e.g. meta-llama/llama-3.3-70b-instruct:free
-    'ai' => [
-        'base_url' => env('AI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta/openai/'),
-        'api_key'  => env('AI_API_KEY'),
-        'model'    => env('AI_MODEL', 'gemini-2.5-flash'),
-        'timeout'  => (int) env('AI_TIMEOUT', 30),
+    // Claude API for the website chat and the Telegram bot. The key is normally entered in
+    // Admin → Settings → Integrations (stored encrypted); these are only the .env fallbacks.
+    'anthropic' => [
+        'api_key' => env('ANTHROPIC_API_KEY'),
+        'model'   => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 40),
     ],
 
     // First admin account, created/updated by AdminSeeder.

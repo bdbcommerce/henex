@@ -2,6 +2,8 @@
 
 namespace App\Telegram;
 
+
+use App\Support\Integrations;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -11,7 +13,7 @@ class TelegramApi
 {
     public function __construct(private ?string $token = null)
     {
-        $this->token ??= config('services.telegram.bot_token');
+        $this->token ??= Integrations::telegramToken();
     }
 
     public function isConfigured(): bool
@@ -23,7 +25,7 @@ class TelegramApi
     public function call(string $method, array $params = [], array $files = []): mixed
     {
         if (! $this->isConfigured()) {
-            Log::warning("Telegram {$method} skipped: TELEGRAM_BOT_TOKEN is empty.");
+            Log::warning("Telegram {$method} skipped: no bot token is set (Admin → Telegram).");
             return null;
         }
 

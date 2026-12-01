@@ -2,6 +2,8 @@
 
 namespace App\Telegram;
 
+
+use App\Support\Integrations;
 /** Registers the webhook, command list and Mini App menu button with Telegram. */
 class BotSetup
 {
@@ -9,27 +11,24 @@ class BotSetup
 
     public function webhookUrl(): string
     {
-        return rtrim(config('services.telegram.webapp_url') ?: config('app.url'), '/') . route('telegram.webhook', absolute: false);
+        return Integrations::telegramBaseUrl() . route('telegram.webhook', absolute: false);
     }
 
     /** @return array<string, bool|string> step => ok / error text */
     public function run(): array
     {
         if (! $this->tg->isConfigured()) {
-            return ['token' => 'TELEGRAM_BOT_TOKEN is empty in .env'];
-        }
-        if (! config('services.telegram.webhook_secret')) {
-            return ['secret' => 'TELEGRAM_WEBHOOK_SECRET is empty in .env'];
+            return ['token' => 'No bot token is set. Enter it above and save.'];
         }
         if (! str_starts_with($this->webhookUrl(), 'https://')) {
-            return ['https' => 'Telegram requires HTTPS. Set APP_URL (or TELEGRAM_WEBAPP_URL) to https://… — now: ' . $this->webhookUrl()];
+            return ['https' => 'Telegram requires HTTPS. Set the public site address to https://… — now: ' . $this->webhookUrl()];
         }
 
         $result = [];
 
         $result['webhook'] = (bool) $this->tg->call('setWebhook', [
             'url'             => $this->webhookUrl(),
-            'secret_token'    => config('services.telegram.webhook_secret'),
+            'secret_token'    => Integrations::ensureTelegramWebhookSecret(),   // generated once, checked on every update
             'allowed_updates' => ['message', 'callback_query', 'my_chat_member'],
             'drop_pending_updates' => false,
         ]);
@@ -46,7 +45,7 @@ class BotSetup
         $result['menu_button'] = (bool) $this->tg->call('setChatMenuButton', ['menu_button' => [
             'type'    => 'web_app',
             'text'    => 'Katalog',
-            'web_app' => ['url' => rtrim(config('services.telegram.webapp_url') ?: config('app.url'), '/') . route('tg.home', absolute: false)],
+            'web_app' => ['url' => Integrations::telegramBaseUrl() . route('tg.home', absolute: false)],
         ]]);
 
         return $result;

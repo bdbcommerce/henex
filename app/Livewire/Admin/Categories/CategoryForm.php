@@ -6,6 +6,13 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 class CategoryForm extends Component
 {
+    use \App\Livewire\Admin\Concerns\EditsAiPrompt;
+
+    protected function aiPromptModel(): ?\Illuminate\Database\Eloquent\Model
+    {
+        return $this->category?->exists ? $this->category : null;
+    }
+
     use WithFileUploads, PicksServerImage;
 
     public ?Category $category = null;
@@ -40,6 +47,7 @@ class CategoryForm extends Component
 
         cache()->forget('nav_categories');
         cache()->forget('featured_categories');
+        $this->saveAiPrompt($this->category);
         session()->flash('success', 'Category saved successfully.');
         $this->redirect(route('admin.categories.index'));
     }

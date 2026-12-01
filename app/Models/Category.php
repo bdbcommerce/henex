@@ -14,7 +14,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Category extends Model implements HasMedia
 {
-    use HasTranslations, InteractsWithMedia, HasAutoSlug;
+    use HasTranslations, InteractsWithMedia, HasAutoSlug, \App\Models\Concerns\HasAiPrompt;
 
     // Auto slug (public URL: slug follows the source, old slugs 301-redirect)
     protected array $slugSourceFields = ['name'];
@@ -52,5 +52,20 @@ class Category extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('image')->singleFile();
+    }
+
+    /** Chatbot fact sheet generated from this category's data. */
+    public function defaultAiPrompt(): string
+    {
+        $this->loadMissing(['industries']);
+        $skus = $this->products()->where('is_active', true)->orderBy('sort_order')->pluck('sku')->filter()->values();
+
+        return $this->aiLines([
+            'Category: ' . $this->aiText('name') . '.',
+            $this->aiText('description', 400),
+            $skus->isNotEmpty() ? "Models in this category ({$skus->count()}): " . $skus->join(', ') . '.' : 'No models in this category yet.',
+            $this->industries->isNotEmpty() ? 'Usually chosen for: ' . $this->industries->map(fn ($i) => $i->getTranslation('name', 'en'))->join(', ') . '.' : '',
+            'Page: ' . route('products.category', $this->slug, false),
+        ]);
     }
 }

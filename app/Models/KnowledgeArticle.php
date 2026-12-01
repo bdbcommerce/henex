@@ -11,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class KnowledgeArticle extends Model implements HasMedia
 {
-    use HasTranslations, InteractsWithMedia, HasAutoSlug;
+    use HasTranslations, InteractsWithMedia, HasAutoSlug, \App\Models\Concerns\HasAiPrompt;
 
     // Auto slug (fixed after creation: referenced by seeders / bot / MCP)
     protected array $slugSourceFields = ['title'];
@@ -41,5 +41,17 @@ class KnowledgeArticle extends Model implements HasMedia
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /** Chatbot fact sheet generated from this support guide's data. */
+    public function defaultAiPrompt(): string
+    {
+        return $this->aiLines([
+            'Support guide: ' . $this->aiText('title') . '.',
+            $this->aiText('keywords') !== '' ? 'Use when the customer asks about: ' . $this->aiText('keywords') . '.' : '',
+            'Answer: ' . $this->aiText('answer', 900),
+            $this->getMedia('barcodes')->isNotEmpty() ? 'This guide has setting barcodes the customer must scan — send them to its page; never describe or invent a barcode.' : '',
+            'Page: ' . route('support.show', $this->slug, false),
+        ]);
     }
 }

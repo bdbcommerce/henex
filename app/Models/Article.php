@@ -12,7 +12,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Article extends Model implements HasMedia
 {
-    use HasTranslations, InteractsWithMedia, HasAutoSlug;
+    use HasTranslations, InteractsWithMedia, HasAutoSlug, \App\Models\Concerns\HasAiPrompt;
 
     // Auto slug (public URL: slug follows the source, old slugs 301-redirect)
     protected array $slugSourceFields = ['title'];
@@ -53,5 +53,15 @@ class Article extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('cover')->singleFile();
+    }
+
+    /** Chatbot fact sheet generated from this article's data. */
+    public function defaultAiPrompt(): string
+    {
+        return $this->aiLines([
+            ucfirst((string) $this->type) . ' article' . ($this->published_at ? ' (' . $this->published_at->format('Y-m-d') . ')' : '') . ': ' . $this->aiText('title') . '.',
+            $this->aiText('excerpt', 300) ?: $this->aiText('content', 300),
+            'Page: ' . route('news.show', $this->slug, false),
+        ]);
     }
 }

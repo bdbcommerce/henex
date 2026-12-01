@@ -4,6 +4,8 @@ use App\Models\Setting;
 use Livewire\Component;
 class SettingsForm extends Component
 {
+    use ManagesIntegrations;
+
     public array $settings = [];
     protected array $keys = self::KEYS;
 
@@ -67,6 +69,6 @@ class SettingsForm extends Component
 
     public function render()
     {
-        return view('livewire.admin.settings.form', ['checks' => $this->performanceChecks()])->layout('layouts.admin');
+        return view('livewire.admin.settings.form', ['checks' => $this->performanceChecks(), 'integration' => $this->integrationStatus()])->layout('layouts.admin');
     }
 }

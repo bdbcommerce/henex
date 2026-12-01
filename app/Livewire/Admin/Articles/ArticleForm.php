@@ -6,6 +6,13 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 class ArticleForm extends Component
 {
+    use \App\Livewire\Admin\Concerns\EditsAiPrompt;
+
+    protected function aiPromptModel(): ?\Illuminate\Database\Eloquent\Model
+    {
+        return $this->article?->exists ? $this->article : null;
+    }
+
     use WithFileUploads, PicksServerImage;
 
     public ?Article $article = null;
@@ -48,6 +55,8 @@ class ArticleForm extends Component
         $this->article->save();
 
         $this->attachPickedImage($this->article, 'cover');
+
+        $this->saveAiPrompt($this->article);
 
         session()->flash('success', 'Article saved successfully.');
         $this->redirect(route('admin.articles.index'));

@@ -368,6 +368,13 @@
 </a>
 @endif
 
+{{-- AI chat assistant (Admin → Settings → Integrations) --}}
+@if(\App\Support\Integrations::siteChatEnabled())
+    @livewire('frontend.chat-widget', ['position' => $telegramUrl
+        ? ($hasBottomBar ? 'bottom-52 lg:bottom-[5.25rem]' : 'bottom-36 sm:bottom-[5.25rem]')
+        : ($hasBottomBar ? 'bottom-36 lg:bottom-5' : 'bottom-20 sm:bottom-5')])
+@endif
+
 @yield('bottom_bar')
 
 <script>

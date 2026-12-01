@@ -2,6 +2,8 @@
 
 namespace App\Telegram;
 
+
+use App\Support\Integrations;
 use App\Models\Industry;
 use App\Models\Inquiry;
 use App\Models\KnowledgeArticle;
@@ -498,7 +500,7 @@ class BotHandler
     private function webAppUrl(string $route, array $params = []): string
     {
         $path = route($route, $params + ['lang' => $this->user->locale ?? 'uz'], absolute: false);
-        $base = rtrim(config('services.telegram.webapp_url') ?: config('app.url'), '/');
+        $base = Integrations::telegramBaseUrl();
 
         return $base . $path;
     }

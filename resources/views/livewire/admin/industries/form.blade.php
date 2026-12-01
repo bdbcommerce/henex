@@ -30,6 +30,8 @@
             <x-admin.multi-select :options="$categoryOptions" model="selectedCategories" placeholder="Select categories…" />
         </div>
 
+        @include('livewire.admin.partials.ai-prompt')
+
         <div class="flex gap-3">
             <button type="submit" class="bg-brand text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-brand-dark transition text-sm">Save</button>
             <a href="{{ route('admin.industries.index') }}" class="px-6 py-2.5 rounded-lg border border-gray-300 text-sm hover:bg-gray-50 transition">Cancel</a>

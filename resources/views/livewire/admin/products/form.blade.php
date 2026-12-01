@@ -410,6 +410,8 @@
         @endif
 
         {{-- Actions --}}
+        @include('livewire.admin.partials.ai-prompt')
+
         <div class="flex items-center gap-3 pb-4">
             <button type="submit"
                     wire:loading.attr="disabled" wire:loading.class="opacity-70 cursor-wait"

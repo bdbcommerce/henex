@@ -13,7 +13,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Product extends Model implements HasMedia
 {
-    use HasTranslations, InteractsWithMedia, HasAutoSlug;
+    use HasTranslations, InteractsWithMedia, HasAutoSlug, \App\Models\Concerns\HasAiPrompt;
 
     // Auto slug (public URL: slug follows the source, old slugs 301-redirect)
     protected array $slugSourceFields = ['sku', 'name'];
@@ -80,5 +80,29 @@ class Product extends Model implements HasMedia
             ->width(800)
             ->format('webp')
             ->performOnCollections('gallery');
+    }
+
+    /** Chatbot fact sheet generated from this product's data. */
+    public function defaultAiPrompt(): string
+    {
+        $this->loadMissing(['categories', 'attributeValues.attribute']);
+
+        $specs = $this->attributeValues
+            ->filter(fn ($v) => $v->attribute)
+            ->groupBy('attribute_id')
+            ->map(fn ($values) => $values->first()->attribute->getTranslation('name', 'en') . ': '
+                . $values->map(fn ($v) => $v->getTranslation('value', 'en'))->join(', '))
+            ->join('; ');
+
+        return $this->aiLines([
+            'Product ' . ($this->sku ?: $this->slug) . ': ' . $this->aiText('name') . ' — ' . $this->aiText('short_description') . '.',
+            'Categories: ' . ($this->categories->map(fn ($c) => $c->getTranslation('name', 'en'))->join(', ') ?: 'none') . '.',
+            $specs !== '' ? "Specifications: {$specs}." : '',
+            'Details: ' . $this->aiText('description', 420),
+            $this->recommended_price
+                ? 'Recommended price: ' . number_format($this->recommended_price, 0, '.', ' ') . ' UZS (reseller prices may differ).'
+                : 'Recommended price: not set — the price is given by a reseller or on request.',
+            'Page: ' . route('products.show', $this->slug, false),
+        ]);
     }
 }

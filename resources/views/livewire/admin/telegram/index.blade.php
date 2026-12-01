@@ -14,7 +14,7 @@
                     @if($botStatus === null)
                         <p class="text-gray-400">Checking bot status…</p>
                     @elseif(! $botStatus['configured'])
-                        <p class="text-red-600 font-medium">TELEGRAM_BOT_TOKEN is not set in .env</p>
+                        <p class="text-red-600 font-medium">No bot token is set. A super admin enters it in Settings → Integrations.</p>
                     @else
                         <p><span class="text-gray-500">Bot:</span>
                             @if($botStatus['bot'])
@@ -38,8 +38,8 @@
                         @endif
                     @endif
                     <p><span class="text-gray-500">AI answers:</span>
-                        @if($aiEnabled)<span class="text-green-700">on ({{ config('services.ai.model') }})</span>
-                        @else<span class="text-amber-600">off — set AI_API_KEY in .env (keyword search only)</span>@endif
+                        @if($aiEnabled)<span class="text-green-700">on ({{ \App\Support\Integrations::aiModel() }})</span>
+                        @else<span class="text-amber-600">off — add a Claude API key in Settings → Integrations (keyword search only)</span>@endif
                     </p>
                 </div>
                 @role('super_admin')

@@ -68,7 +68,7 @@ class TelegramIndex extends Component
         ];
 
         $industries = Industry::ordered()->get();
-        $aiEnabled = filled(config('services.ai.api_key'));
+        $aiEnabled = filled(\App\Support\Integrations::aiKey());
 
         return view('livewire.admin.telegram.index', compact('users', 'stats', 'industries', 'aiEnabled'))->layout('layouts.admin');
     }

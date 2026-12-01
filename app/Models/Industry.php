@@ -11,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Industry extends Model
 {
-    use HasTranslations, HasAutoSlug;
+    use HasTranslations, HasAutoSlug, \App\Models\Concerns\HasAiPrompt;
 
     // Auto slug (fixed after creation: referenced by seeders / bot / MCP)
     protected array $slugSourceFields = ['name'];
@@ -49,5 +49,18 @@ class Industry extends Model
     public function scopeOrdered($query)
     {
         return $query->orderBy('sort_order');
+    }
+
+    /** Chatbot fact sheet generated from this industry's data. */
+    public function defaultAiPrompt(): string
+    {
+        $this->loadMissing(['categories']);
+
+        return $this->aiLines([
+            'Industry / use case: ' . $this->aiText('name') . '.',
+            $this->categories->isNotEmpty()
+                ? 'Recommend scanners from these categories first: ' . $this->categories->map(fn ($c) => $c->getTranslation('name', 'en'))->join(', ') . '.'
+                : 'No specific category is tied to this industry — ask what codes are scanned (1D or 2D, printed or on a screen) and how far.',
+        ]);
     }
 }

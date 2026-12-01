@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+
+use App\Support\Integrations;
 use App\Models\Inquiry;
 use App\Telegram\TelegramApi;
 use Illuminate\Support\Facades\Log;
@@ -32,7 +34,7 @@ class InquiryNotifier
         ], fn ($l) => $l !== null);
         $text = implode("\n", $lines);
 
-        if ($chatId = config('services.telegram.admin_chat_id')) {
+        if ($chatId = Integrations::telegramAdminChatId()) {
             $this->telegram->call('sendMessage', ['chat_id' => $chatId, 'text' => mb_substr($text, 0, 4000)]);
         }
 

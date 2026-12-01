@@ -102,6 +102,8 @@
 
     </form>
 
+    @include('livewire.admin.settings.integrations')
+
     {{-- Performance --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-6">
         <div class="flex items-start justify-between gap-4 mb-4">

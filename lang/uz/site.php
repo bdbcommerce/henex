@@ -201,6 +201,21 @@ return [
         'skip'               => 'Asosiy qismga o\'tish',
     ],
 
+    'chat' => [
+        'title'       => 'Henex yordamchisi',
+        'subtitle'    => 'Skanerlar, sozlash, qayerdan olish',
+        'greeting'    => 'Assalomu alaykum! Henex skanerini tanlash, sozlash yoki qayerdan sotib olishni topishda yordam beraman. Sizga nima kerak?',
+        'placeholder' => 'Savolingizni yozing…',
+        'send'        => 'Yuborish',
+        'typing'      => 'Yozmoqda…',
+        'clear'       => 'Tozalash',
+        'close'       => 'Chatni yopish',
+        'disclaimer'  => 'Sun\'iy intellekt yordamchisi. Javoblarda xato bo\'lishi mumkin — muhim ma\'lumotni menejerdan aniqlang.',
+        'error'       => 'Kechirasiz, hozir javob bera olmadim. Qayta urinib ko\'ring yoki bizga qo\'ng\'iroq qiling: :phone',
+        'slow_down'   => 'Xabarlarni juda tez yuboryapsiz. Bir necha daqiqa kutib, qayta urinib ko\'ring.',
+        'busy'        => 'Bugun yordamchi juda band. Bizga qo\'ng\'iroq qiling yoki aloqa sahifasida so\'rov qoldiring.',
+    ],
+
     'home' => [
         'prev_slide' => 'Oldingi slayd',
         'next_slide' => 'Keyingi slayd',

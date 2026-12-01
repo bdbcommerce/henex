@@ -2,6 +2,8 @@
 
 namespace App\Telegram;
 
+
+use App\Support\Integrations;
 /**
  * Validates Telegram Mini App initData.
  * https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
@@ -11,7 +13,7 @@ class WebAppAuth
     /** @return array|null the "user" object when the signature is valid and fresh, else null */
     public static function user(?string $initData, int $maxAgeSeconds = 86400): ?array
     {
-        $token = config('services.telegram.bot_token');
+        $token = Integrations::telegramToken();
         if (! $initData || ! $token) {
             return null;
         }

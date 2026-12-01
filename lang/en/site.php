@@ -201,6 +201,21 @@ return [
         'skip'               => 'Skip to content',
     ],
 
+    'chat' => [
+        'title'       => 'Henex assistant',
+        'subtitle'    => 'Scanners, setup, where to buy',
+        'greeting'    => 'Hello! I can help you choose a Henex scanner, set one up, or find where to buy. What do you need?',
+        'placeholder' => 'Write your question…',
+        'send'        => 'Send',
+        'typing'      => 'Writing…',
+        'clear'       => 'Clear',
+        'close'       => 'Close chat',
+        'disclaimer'  => 'AI assistant. Answers can contain mistakes — check important details with a manager.',
+        'error'       => 'Sorry, I could not answer just now. Please try again, or call us: :phone',
+        'slow_down'   => 'You are sending messages very quickly. Please wait a few minutes and try again.',
+        'busy'        => 'The assistant is very busy today. Please call us or leave a request on the contact page.',
+    ],
+
     'home' => [
         'prev_slide' => 'Previous slide',
         'next_slide' => 'Next slide',

@@ -9,6 +9,13 @@ use Livewire\WithFileUploads;
 
 class KnowledgeForm extends Component
 {
+    use \App\Livewire\Admin\Concerns\EditsAiPrompt;
+
+    protected function aiPromptModel(): ?\Illuminate\Database\Eloquent\Model
+    {
+        return $this->article?->exists ? $this->article : null;
+    }
+
     use WithFileUploads;
 
     public ?KnowledgeArticle $article = null;
@@ -77,6 +84,8 @@ class KnowledgeForm extends Component
                 ->usingFileName(time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.pdf')
                 ->toMediaCollection('manuals');
         }
+
+        $this->saveAiPrompt($this->article);
 
         session()->flash('success', 'Article saved.');
         $this->redirect(route('admin.knowledge.index'));

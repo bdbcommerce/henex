@@ -22,6 +22,8 @@
             <div class="flex gap-2 mb-4 border-b border-gray-200">@foreach(['uz'=>"O'zbek",'ru'=>'Русский','en'=>'English'] as $code => $label)<button type="button" @click="locale='{{ $code }}'" :class="locale==='{{ $code }}' ? 'border-b-2 border-brand text-brand font-semibold' : 'text-gray-400'" class="pb-2 px-3 text-sm transition">{{ $label }}</button>@endforeach</div>
             @foreach(['uz','ru','en'] as $code)<div x-show="locale==='{{ $code }}'"><textarea wire:model="form.address.{{ $code }}" rows="2" placeholder="Address ({{ $code }})" class="w-full rounded-lg border-gray-300 text-sm"></textarea></div>@endforeach
         </div>
+        @include('livewire.admin.partials.ai-prompt')
+
         <div class="flex gap-3">
             <button type="submit" class="bg-brand text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-brand-dark transition text-sm">Save</button>
             <a href="{{ route('admin.resellers.index') }}" class="px-6 py-2.5 rounded-lg border border-gray-300 text-sm hover:bg-gray-50 transition">Cancel</a>

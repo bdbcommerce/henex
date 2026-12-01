@@ -2,51 +2,128 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
+use Anthropic\Client;
+use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Core\Exceptions\AuthenticationException;
+use Anthropic\Core\Exceptions\RateLimitException;
+use Anthropic\Messages\ToolUseBlock;
+use App\Support\Integrations;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Minimal client for any OpenAI-compatible chat-completions API
- * (Gemini, Groq, OpenRouter, …) configured in config/services.php → ai.
+ * Claude API client for the Henex bots (website chat and Telegram).
+ * Key and model come from Admin → Settings → Integrations (see App\Support\Integrations).
  */
 class AiAssistant
 {
+    /** Most tool rounds one answer may take (a round = Claude calls a tool, we answer it). */
+    private const MAX_TOOL_ROUNDS = 3;
+
+    public ?string $lastError = null;
+
     public function isEnabled(): bool
     {
-        return filled(config('services.ai.api_key'));
+        return filled(Integrations::aiKey());
     }
 
     /**
-     * @param  array<int, array{role: string, content: string}>  $messages
-     * @return string|null  null when disabled or the provider failed (callers fall back)
+     * @param  string|array<int, array<string, mixed>>  $system    text, or text blocks (put 'cacheControl' on the last stable block)
+     * @param  array<int, array{role: string, content: mixed}>  $messages
+     * @param  array<int, array<string, mixed>>  $tools  tool definitions (camelCase keys: name, description, inputSchema)
+     * @param  (callable(string, array): string)|null  $onTool  runs a tool call, returns the result text
+     * @return string|null  null when disabled, refused or the API failed (callers fall back); see $lastError
      */
-    public function chat(string $system, array $messages, int $maxTokens = 900): ?string
+    public function chat(string|array $system, array $messages, int $maxTokens = 2000, array $tools = [], ?callable $onTool = null): ?string
     {
+        $this->lastError = null;
+
         if (! $this->isEnabled()) {
+            $this->lastError = 'No Claude API key is set.';
+
             return null;
         }
 
         try {
-            $response = Http::withToken(config('services.ai.api_key'))
-                ->timeout(config('services.ai.timeout', 30))
-                ->post(rtrim(config('services.ai.base_url'), '/') . '/chat/completions', [
-                    'model'       => config('services.ai.model'),
-                    'messages'    => [['role' => 'system', 'content' => $system], ...$messages],
-                    'max_tokens'  => $maxTokens,
-                    'temperature' => 0.3,
-                ]);
+            // The SDK leaves timeouts to the HTTP client, so give it one with real limits.
+            $client = new Client(apiKey: Integrations::aiKey(), requestOptions: [
+                'transporter' => new \GuzzleHttp\Client(['timeout' => (float) config('services.anthropic.timeout', 40), 'connect_timeout' => 10]),
+                'maxRetries'  => 1,
+            ]);
+
+            for ($round = 0; ; $round++) {
+                $response = $client->messages->create(
+                    maxTokens: $maxTokens,
+                    messages: $messages,
+                    model: Integrations::aiModel(),
+                    system: $system,
+                    // Short customer-service answers: low effort keeps replies fast and cheap.
+                    outputConfig: ['effort' => 'low'],
+                    tools: $tools ?: null,
+                );
+
+                if ($response->stopReason !== 'tool_use' || ! $onTool || $round >= self::MAX_TOOL_ROUNDS) {
+                    break;
+                }
+
+                $results = [];
+                foreach ($response->content as $block) {
+                    if ($block instanceof ToolUseBlock) {
+                        $results[] = [
+                            'type'      => 'tool_result',
+                            'toolUseID' => $block->id,
+                            'content'   => (string) $onTool($block->name, (array) $block->input),
+                        ];
+                    }
+                }
+
+                $messages[] = ['role' => 'assistant', 'content' => $response->content];
+                $messages[] = ['role' => 'user', 'content' => $results];
+            }
+        } catch (AuthenticationException $e) {
+            return $this->fail('The Claude API key was rejected. Check it in Admin → Settings.', $e);
+        } catch (RateLimitException $e) {
+            return $this->fail('Claude API rate limit reached. Try again in a moment.', $e);
+        } catch (APIStatusException $e) {
+            return $this->fail('Claude API error ' . $e->status . ' (' . ($e->type?->value ?? 'unknown') . ').', $e);
+        } catch (APIConnectionException $e) {
+            return $this->fail('Could not reach the Claude API.', $e);
         } catch (\Throwable $e) {
-            Log::warning('AI request failed: ' . $e->getMessage());
+            return $this->fail('AI request failed.', $e);
+        }
+
+        if ($response->stopReason === 'refusal') {
+            $this->lastError = 'The model declined to answer.';
+
             return null;
         }
 
-        if ($response->failed()) {
-            Log::warning('AI request failed', ['status' => $response->status(), 'body' => mb_substr($response->body(), 0, 500)]);
-            return null;
+        $text = '';
+        foreach ($response->content as $block) {
+            if ($block->type === 'text') {
+                $text .= $block->text;
+            }
         }
-
-        $text = trim((string) $response->json('choices.0.message.content'));
+        $text = trim($text);
 
         return $text !== '' ? $text : null;
+    }
+
+    /** One tiny request to check the saved key and model. @return array{ok: bool, message: string} */
+    public function test(): array
+    {
+        $reply = $this->chat('Reply with the single word: ok', [['role' => 'user', 'content' => 'ping']], 200);
+
+        return $reply !== null
+            ? ['ok' => true, 'message' => 'Connected. Model ' . Integrations::aiModel() . ' answered.']
+            : ['ok' => false, 'message' => $this->lastError ?? 'No answer.'];
+    }
+
+    private function fail(string $message, \Throwable $e): null
+    {
+        $this->lastError = $message;
+        Log::warning('AI request failed: ' . class_basename($e) . ': ' . mb_substr($e->getMessage(), 0, 300));
+
+        return null;
     }
 }
