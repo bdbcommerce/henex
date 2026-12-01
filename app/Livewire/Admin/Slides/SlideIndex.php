@@ -52,9 +52,11 @@ class SlideIndex extends Component
     {
         $this->validate([
             'form.title.uz' => 'required|min:2',
-            'form.link'     => 'nullable|string|max:255',
-            'form.link2'    => 'nullable|string|max:255',
+            'form.link'     => ['nullable', 'string', 'max:255', 'regex:#^(/(?!/)|https?://|mailto:|tel:)#i'],
+            'form.link2'    => ['nullable', 'string', 'max:255', 'regex:#^(/(?!/)|https?://|mailto:|tel:)#i'],
         ], [
+            'form.link.regex'        => 'A link starts with / (a page of this site) or with https://',
+            'form.link2.regex'       => 'A link starts with / (a page of this site) or with https://',
             'form.title.uz.required' => 'Title (Uzbek) is required.',
         ]);
 

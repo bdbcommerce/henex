@@ -30,7 +30,7 @@ class InquiryNotifier
             '',
             $inquiry->message,
             '',
-            route('admin.inquiries.index'),
+            rtrim((string) config('app.url'), '/') . route('admin.inquiries.index', absolute: false),
         ], fn ($l) => $l !== null);
         $text = implode("\n", $lines);
 

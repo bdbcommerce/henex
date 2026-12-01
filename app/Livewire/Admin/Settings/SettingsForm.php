@@ -22,6 +22,11 @@ class SettingsForm extends Component
         // Search console verification
         'google_verification', 'yandex_verification',
     ];
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasRole('super_admin'), 403);
+    }
+
     public function mount(): void
     {
         foreach ($this->keys as $key) {
@@ -30,6 +35,19 @@ class SettingsForm extends Component
     }
     public function save(): void
     {
+        // These values are printed inside <script> or <meta> tags on every public page.
+        $this->validate([
+            'settings.analytics_ga4_id'    => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/'],
+            'settings.analytics_yandex_id' => ['nullable', 'regex:/^\d{4,12}$/'],
+            'settings.google_verification' => ['nullable', 'regex:/^[A-Za-z0-9_-]{1,100}$/'],
+            'settings.yandex_verification' => ['nullable', 'regex:/^[A-Za-z0-9_-]{1,100}$/'],
+        ], [
+            'settings.analytics_ga4_id.regex'    => 'A GA4 ID looks like G-XXXXXXXXXX.',
+            'settings.analytics_yandex_id.regex' => 'A Yandex Metrica ID is a number.',
+            'settings.google_verification.regex' => 'Paste only the verification code, not the whole tag.',
+            'settings.yandex_verification.regex' => 'Paste only the verification code, not the whole tag.',
+        ]);
+
         foreach ($this->keys as $key) {
             Setting::updateOrCreate(['key' => $key], ['value' => $this->settings[$key] ?? '']);
             cache()->forget("setting_{$key}");

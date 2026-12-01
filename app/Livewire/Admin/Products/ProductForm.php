@@ -273,7 +273,7 @@ class ProductForm extends Component
         foreach ($this->newImages as $file) {
             $this->product
                 ->addMedia($file->getRealPath())
-                ->usingFileName(time() . '_' . $file->getClientOriginalName())
+                ->usingFileName(time() . '_' . (\Illuminate\Support\Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'image') . '.' . $file->extension())
                 ->toMediaCollection('gallery');
         }
 

@@ -61,7 +61,7 @@ trait PicksServerImage
 
         $original = $this->pickerUpload->getClientOriginalName();
         $name = time() . '_' . (Str::slug(pathinfo($original, PATHINFO_FILENAME)) ?: 'image')
-            . '.' . strtolower($this->pickerUpload->getClientOriginalExtension() ?: $this->pickerUpload->extension());
+            . '.' . $this->pickerUpload->extension();   // from the file's content, never the client's name
 
         $stored = $this->pickerUpload->storeAs($this->pickerDir(), $name, 'public');
         $this->pickerUpload = null;

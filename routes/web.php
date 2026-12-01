@@ -35,7 +35,7 @@ Route::get('/support/{article:slug}', [\App\Http\Controllers\SupportController::
 
 // Contact
 Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'index'])->name('contact');
-Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->name('contact.store');
+Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:5,10')->name('contact.store');
 
 // About
 Route::get('/about', [\App\Http\Controllers\StaticPageController::class, 'about'])->name('about');
@@ -59,7 +59,7 @@ if (app()->environment('local')) {
 // Admin authentication
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth.login')->name('login');
-    Route::post('/login', [\App\Http\Controllers\Auth\LoginController::class, 'store'])->name('login.store');
+    Route::post('/login', [\App\Http\Controllers\Auth\LoginController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
 });
 
 Route::middleware('auth')->group(function () {

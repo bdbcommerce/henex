@@ -7,4 +7,4 @@ use Laravel\Mcp\Facades\Mcp;
 // Claude Code / Desktop:
 //   claude mcp add --transport http henex https://henex.uz/mcp --header "Authorization: Bearer <MCP_TOKEN>"
 Mcp::web('/mcp', HenexServer::class)
-    ->middleware([AuthenticateMcpToken::class, 'throttle:120,1']);
+    ->middleware(['throttle:120,1', AuthenticateMcpToken::class]);

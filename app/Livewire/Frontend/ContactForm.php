@@ -29,6 +29,16 @@ class ContactForm extends Component
     public function submit(): void
     {
         $this->validate();
+
+        // A few requests per visitor: each one notifies the team by Telegram and e-mail.
+        $limiter = 'inquiry:' . sha1((string) request()->ip());
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limiter, 5)) {
+            $this->addError('phone', __('site.chat.slow_down'));
+
+            return;
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($limiter, 600);
+
         $inquiry = Inquiry::create([
             'name'       => $this->name,
             'company'    => $this->company ?: null,

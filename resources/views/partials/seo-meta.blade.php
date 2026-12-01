@@ -4,7 +4,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0B0E13">
 
-<!-- Note: Hreflang tags omitted for cookie-based localization -->
+<!-- Hreflang links are added by AppHttpMiddlewareSetLocaleFromUrl -->
 
 @if(settings('google_verification'))
 <meta name="google-site-verification" content="{{ settings('google_verification') }}">
@@ -20,7 +20,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', '{{ $ga4 }}', { page_path: '{{ request()->getPathInfo() }}' });
+  gtag('config', @js((string) $ga4), { page_path: @js(request()->getPathInfo()) });
 </script>
 @endif
 
@@ -29,9 +29,9 @@
   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
   m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-  ym({{ $ym }}, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true, ecommerce:"dataLayer" });
+  ym({{ (int) $ym }}, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true, ecommerce:"dataLayer" });
 </script>
-<noscript><div><img src="https://mc.yandex.ru/watch/{{ $ym }}" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+<noscript><div><img src="https://mc.yandex.ru/watch/{{ (int) $ym }}" style="position:absolute; left:-9999px;" alt=""></div></noscript>
 @endif
 
 <!-- Structured Data: Organization -->

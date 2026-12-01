@@ -38,10 +38,17 @@ class TelegramApi
         // Nested arrays (reply_markup, media, …) must be JSON strings.
         $params = array_map(fn ($v) => is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : $v, $params);
 
-        /** @var Response $response */
-        $response = $files
-            ? $request->post($this->url($method), $params)
-            : $request->asForm()->post($this->url($method), $params);
+        try {
+            /** @var Response $response */
+            $response = $files
+                ? $request->post($this->url($method), $params)
+                : $request->asForm()->post($this->url($method), $params);
+        } catch (\Throwable $e) {
+            // Connection errors quote the full URL, which contains the bot token.
+            Log::warning("Telegram {$method} failed: " . str_replace((string) $this->token, '***', $e->getMessage()));
+
+            return null;
+        }
 
         if (! $response->json('ok')) {
             Log::warning("Telegram {$method} failed", ['status' => $response->status(), 'body' => $response->json() ?? $response->body()]);

@@ -14,6 +14,11 @@ class SeoFilesPage extends Component
     /** @var array<string, array{written: bool, bytes: int, error: ?string}> */
     public array $lastRun = [];
 
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasRole('super_admin'), 403);
+    }
+
     public function mount(SeoFiles $files): void
     {
         $this->robots = rtrim($files->robots());

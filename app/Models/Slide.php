@@ -38,15 +38,16 @@ class Slide extends Model implements HasMedia
         return $query->orderByDesc('is_base')->orderBy('sort_order')->orderBy('id');
     }
 
-    /** Turns a stored link ("/products" or a full URL) into an href; null when empty. */
+    /** Turns a stored link ("/products" or a full URL) into an href; null when empty or not a plain web link. */
     public static function href(?string $link): ?string
     {
         $link = trim((string) $link);
 
         return match (true) {
             $link === '' => null,
-            (bool) preg_match('#^(https?:)?//|^(mailto|tel):#i', $link) => $link,
-            default => url($link),
+            (bool) preg_match('#^https?://|^(mailto|tel):#i', $link) => $link,
+            (bool) preg_match('#^/(?!/)#', $link) => url($link),
+            default => null,   // javascript:, data:, protocol-relative and anything else is never rendered
         };
     }
 

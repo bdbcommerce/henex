@@ -297,6 +297,9 @@ class BotHandler
 
     private function onAdvisorText(string $text): void
     {
+        if ($this->aiLimitReached()) {
+            return;
+        }
         $this->tg->sendChatAction($this->chatId);
         $history = $this->user->state_data['history'] ?? [];
 
@@ -322,6 +325,9 @@ class BotHandler
 
     private function onSupportText(string $text): void
     {
+        if ($this->aiLimitReached()) {
+            return;
+        }
         $this->tg->sendChatAction($this->chatId);
         $history = $this->user->state === 'support' ? ($this->user->state_data['history'] ?? []) : [];
 
@@ -444,6 +450,23 @@ class BotHandler
     private function guessLocale(?string $code): string
     {
         return match ($code) { 'ru', 'uk', 'be', 'kk' => 'ru', 'en' => 'en', default => 'uz' };
+    }
+
+    /** Each free-text question is a paid AI call: cap them per Telegram user. */
+    private function aiLimitReached(): bool
+    {
+        $key = 'tg-ai:' . $this->chatId;
+        $limiter = \Illuminate\Support\Facades\RateLimiter::class;
+
+        if ($limiter::tooManyAttempts($key . ':burst', 10) || $limiter::tooManyAttempts($key . ':day', 80)) {
+            $this->say(__('site.chat.slow_down'));
+
+            return true;
+        }
+        $limiter::hit($key . ':burst', 300);
+        $limiter::hit($key . ':day', 86400);
+
+        return false;
     }
 
     private function say(string $text, ?array $markup = null): void

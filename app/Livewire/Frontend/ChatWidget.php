@@ -8,6 +8,8 @@ use App\Services\BotBrain;
 use App\Services\InquiryNotifier;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use App\Support\Integrations;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -27,20 +29,38 @@ class ChatWidget extends Component
     /** CSS classes that position the launcher above the other floating buttons. */
     public string $position = 'bottom-5';
 
-    /** @var array<int, array{role: string, text: string, products?: array<int, array{name: string, url: string, image: ?string}>}> */
+    /**
+     * Shown conversation. Locked: the browser can never change it, and send() rebuilds it from
+     * the session anyway, so the history given to the model is only what the server stored.
+     *
+     * @var array<int, array{role: string, text: string, products?: array<int, array{name: string, url: string, image: ?string}>}>
+     */
+    #[Locked]
     public array $messages = [];
 
     public function mount(): void
     {
-        $this->messages = session(self::SESSION_KEY, []);
+        $this->messages = $this->stored();
+    }
+
+    /** The conversation as kept in the session, with roles and lengths enforced. */
+    private function stored(): array
+    {
+        return collect((array) session(self::SESSION_KEY, []))
+            ->filter(fn ($m) => is_array($m) && in_array($m['role'] ?? null, ['user', 'assistant'], true) && is_string($m['text'] ?? null))
+            ->map(fn ($m) => ['role' => $m['role'], 'text' => mb_substr($m['text'], 0, 4000)] + (isset($m['products']) && is_array($m['products']) ? ['products' => $m['products']] : []))
+            ->slice(-self::MAX_TURNS)->values()->all();
     }
 
     public function send(string $text, BotBrain $brain, InquiryNotifier $notifier): void
     {
+        abort_unless(Integrations::siteChatEnabled(), 404);   // switched off in the admin panel after this page was opened
+
         $text = trim(preg_replace('/\s+/u', ' ', $text));
         if ($text === '') {
             return;
         }
+        $this->messages = $this->stored();
         $text = mb_substr($text, 0, self::MAX_MESSAGE_LENGTH);
 
         $this->messages[] = ['role' => 'user', 'text' => $text];
@@ -99,9 +119,11 @@ class ChatWidget extends Component
     /** @return string|null translation key of the "slow down" message, or null when sending is allowed */
     private function limitReached(): ?string
     {
-        $visitor = 'chat:' . sha1((string) request()->ip());
+        $visitor = 'chat:' . sha1($this->network());
+        $browser = 'chat:s:' . sha1(session()->getId());
 
-        if (RateLimiter::tooManyAttempts($visitor . ':burst', 10) || RateLimiter::tooManyAttempts($visitor . ':day', 80)) {
+        if (RateLimiter::tooManyAttempts($visitor . ':burst', 10) || RateLimiter::tooManyAttempts($visitor . ':day', 80)
+            || RateLimiter::tooManyAttempts($browser . ':burst', 10)) {
             return 'site.chat.slow_down';
         }
         if (RateLimiter::tooManyAttempts('chat:site:day', (int) config('services.anthropic.site_chat_daily_limit', 3000))) {
@@ -109,10 +131,20 @@ class ChatWidget extends Component
         }
 
         RateLimiter::hit($visitor . ':burst', 300);
+        RateLimiter::hit($browser . ':burst', 300);
         RateLimiter::hit($visitor . ':day', 86400);
         RateLimiter::hit('chat:site:day', 86400);
 
         return null;
+    }
+
+    /** The visitor's network: the IPv4 address, or the /64 of an IPv6 address (one subscriber owns a whole /64). */
+    private function network(): string
+    {
+        $ip = (string) request()->ip();
+        $packed = str_contains($ip, ':') ? @inet_pton($ip) : false;
+
+        return $packed !== false && strlen($packed) === 16 ? bin2hex(substr($packed, 0, 8)) : $ip;
     }
 
     /** Called by the model's save_request tool. Everything in $request is untrusted model output. */
@@ -126,7 +158,7 @@ class ChatWidget extends Component
         }
 
         // At most a few saved requests per visitor: the tool must not become a spam cannon.
-        $key = 'chat-request:' . sha1((string) request()->ip());
+        $key = 'chat-request:' . sha1($this->network());
         if (RateLimiter::tooManyAttempts($key, 3)) {
             return false;
         }

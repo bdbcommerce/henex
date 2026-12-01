@@ -6,6 +6,12 @@ use Livewire\WithPagination;
 class UserIndex extends Component
 {
     use WithPagination;
+
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasRole('super_admin'), 403);
+    }
+
     public function render()
     {
         $users = User::with('roles')->latest()->paginate(20);
