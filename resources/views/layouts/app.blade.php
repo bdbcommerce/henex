@@ -160,7 +160,7 @@
                     @foreach($categories ?? [] as $category)
                         <a href="{{ route('products.category', $category->slug) }}"
                            class="group flex items-center justify-between gap-4 border-b border-line py-3 text-sm font-medium text-ink transition hover:border-ink">
-                            <span class="flex items-center gap-3 group-hover:text-brand-dark"><x-site.icon :name="$category->slug" class="h-5 w-5 text-neutral-500 group-hover:text-brand-dark" />{{ $category->getTranslation('name', $locale) }}</span>
+                            <span class="flex items-center gap-3 group-hover:text-brand-dark"><x-site.category-icon :slug="$category->slug" class="h-7 w-7" />{{ $category->getTranslation('name', $locale) }}</span>
                             <span class="font-mono text-xs text-neutral-400">{{ str_pad((string) ($category->products_count ?? 0), 2, '0', STR_PAD_LEFT) }}</span>
                         </a>
                     @endforeach

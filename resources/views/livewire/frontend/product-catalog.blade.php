@@ -40,8 +40,8 @@
                         @foreach($categories as $cat)
                             <li>
                                 <a href="{{ route('products.category', $cat->slug) }}" @if($category === $cat->slug) aria-current="page" @endif
-                                   class="flex items-baseline justify-between gap-3 rounded-lg px-3 py-2 transition {{ $category === $cat->slug ? 'bg-ink font-semibold text-white' : 'text-neutral-700 hover:bg-surface' }}">
-                                    <span>{{ $cat->getTranslation('name', $locale) }}</span>
+                                   class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition {{ $category === $cat->slug ? 'bg-ink font-semibold text-white' : 'text-neutral-700 hover:bg-surface' }}">
+                                    <span class="flex min-w-0 items-center gap-2.5"><x-site.category-icon :slug="$cat->slug" class="h-6 w-6" /><span>{{ $cat->getTranslation('name', $locale) }}</span></span>
                                     <span class="font-mono text-xs {{ $category === $cat->slug ? 'text-neutral-400' : 'text-neutral-400' }}">{{ $cat->products_count }}</span>
                                 </a>
                                 @foreach($cat->children as $child)

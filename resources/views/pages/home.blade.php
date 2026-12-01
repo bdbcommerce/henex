@@ -79,12 +79,15 @@
                             <img src="{{ $coverUrl }}" alt="" width="400" height="400" loading="lazy" decoding="async"
                                  class="absolute inset-0 h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]">
                         @else
-                            <span class="flex h-full items-center justify-center text-neutral-300"><x-site.icon :name="$category->slug" class="h-10 w-10" /></span>
+                            <span class="flex h-full items-center justify-center"><x-site.category-icon :slug="$category->slug" class="h-12 w-12" /></span>
                         @endif
                     </div>
-                    <div class="flex flex-1 items-start justify-between gap-3 p-4">
-                        <h3 class="text-sm font-bold leading-snug text-ink sm:text-base">{{ $category->getTranslation('name', $locale) }}</h3>
-                        <span class="mt-0.5 font-mono text-xs text-neutral-400">{{ str_pad((string) $category->products_count, 2, '0', STR_PAD_LEFT) }}</span>
+                    <div class="flex flex-1 items-center justify-between gap-3 p-4">
+                        <h3 class="flex min-w-0 items-center gap-2.5 text-sm font-bold leading-snug text-ink sm:text-base">
+                            <x-site.category-icon :slug="$category->slug" class="h-8 w-8" />
+                            <span>{{ $category->getTranslation('name', $locale) }}</span>
+                        </h3>
+                        <span class="font-mono text-xs text-neutral-400">{{ str_pad((string) $category->products_count, 2, '0', STR_PAD_LEFT) }}</span>
                     </div>
                 </a>
             @endforeach
