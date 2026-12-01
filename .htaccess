@@ -1,5 +1,21 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Media files: let Apache serve /storage/* straight from storage/app/public
+    # instead of booting Laravel for every image (the public/storage symlink does
+    # not exist on this host). Limited to static media types so nothing uploaded
+    # there can ever be executed. Anything else, or a missing file, still falls
+    # through to Laravel (routes/web.php "storage.fallback").
+    RewriteRule ^storage/app/public/.+\.(?:jpe?g|png|webp|gif|ico|pdf)$ - [L,NC,E=HENEX_MEDIA:1]
+
+    RewriteCond %{DOCUMENT_ROOT}/storage/app/public/$1 -f
+    RewriteRule ^storage/(.+\.(?:jpe?g|png|webp|gif|ico|pdf))$ storage/app/public/$1 [L,NC,E=HENEX_MEDIA:1]
+
     RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Media file names are unique and never reused, so browsers may keep them for a year.
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable" env=HENEX_MEDIA
+    Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_HENEX_MEDIA
 </IfModule>
