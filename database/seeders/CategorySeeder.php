@@ -13,20 +13,21 @@ class CategorySeeder extends Seeder
     /**
      * Run the database seeds.
      *
-     * 'image' is a file name inside database/seeders/media/categories/ (optional — a
+     * 'image' is a file name inside database/seeders/media/categories/ (optional — henex.cn has no
+     * group photo for wearable, industrial and POS, so those cards show a product photo; a
      * missing file only prints a warning).
      */
     public function run(): void
     {
         $categories = [
             ['slug' => 'desktop-barcode-scanners', 'image' => 'desktop-barcode-scanners.jpg', 'name' => ['uz' => 'Stol Shtrix-kod Skanerlari', 'ru' => 'Настольные сканеры штрих-кода', 'en' => 'Desktop Barcode Scanners']],
-            ['slug' => 'wired-barcode-scanners', 'image' => 'wired-barcode-scanners.jpg', 'name' => ['uz' => 'Simsiz Shtrix-kod Skanerlari', 'ru' => 'Проводные сканеры штрих-кода', 'en' => 'Wired Barcode Scanners']],
-            ['slug' => 'wireless-barcode-scanners', 'image' => 'wireless-barcode-scanners.jpg', 'name' => ['uz' => 'Sim-sizlik Shtrix-kod Skanerlari', 'ru' => 'Беспроводные сканеры штрих-кода', 'en' => 'Wireless Barcode Scanners']],
-            ['slug' => 'wearable-barcode-scanners', 'image' => 'wearable-barcode-scanners.jpg', 'name' => ['uz' => 'Kiyim Shtrix-kod Skanerlari', 'ru' => 'Носимые сканеры штрих-кода', 'en' => 'Wearable Barcode Scanners']],
-            ['slug' => 'industrial-barcode-scanners', 'image' => 'industrial-barcode-scanners.jpg', 'name' => ['uz' => 'Sanoat Shtrix-kod Skanerlari', 'ru' => 'Промышленные сканеры штрих-кода', 'en' => 'Industrial Barcode Scanners']],
+            ['slug' => 'wired-barcode-scanners', 'image' => 'wired-barcode-scanners.jpg', 'name' => ['uz' => 'Simli Shtrix-kod Skanerlari', 'ru' => 'Проводные сканеры штрих-кода', 'en' => 'Wired Barcode Scanners']],
+            ['slug' => 'wireless-barcode-scanners', 'image' => 'wireless-barcode-scanners.jpg', 'name' => ['uz' => 'Simsiz Shtrix-kod Skanerlari', 'ru' => 'Беспроводные сканеры штрих-кода', 'en' => 'Wireless Barcode Scanners']],
+            ['slug' => 'wearable-barcode-scanners', 'name' => ['uz' => 'Kiyim Shtrix-kod Skanerlari', 'ru' => 'Носимые сканеры штрих-кода', 'en' => 'Wearable Barcode Scanners']],
+            ['slug' => 'industrial-barcode-scanners', 'name' => ['uz' => 'Sanoat Shtrix-kod Skanerlari', 'ru' => 'Промышленные сканеры штрих-кода', 'en' => 'Industrial Barcode Scanners']],
             ['slug' => 'barcode-scanner-modules', 'image' => 'barcode-scanner-modules.jpg', 'name' => ['uz' => 'Shtrix-kod Skaneri Modullar', 'ru' => 'Модули сканеров штрих-кода', 'en' => 'Barcode Scanner Modules']],
             ['slug' => 'data-collectors', 'image' => 'data-collectors.jpg', 'name' => ['uz' => 'Ma\'lumot Yig\'uvchilar', 'ru' => 'Сборщики данных', 'en' => 'Data Collectors']],
-            ['slug' => 'pos-terminals', 'image' => 'pos-terminals.jpg', 'name' => ['uz' => 'POS Terminallar', 'ru' => 'POS терминалы', 'en' => 'POS Terminals']],
+            ['slug' => 'pos-terminals', 'name' => ['uz' => 'POS Terminallar', 'ru' => 'POS терминалы', 'en' => 'POS Terminals']],
         ];
 
         foreach ($categories as $data) {
