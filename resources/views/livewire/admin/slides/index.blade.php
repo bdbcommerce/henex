@@ -165,7 +165,7 @@
     {{-- Lists --}}
     @foreach([
         ['Hero slides', 'Our own design at the top of the home page. The base slide is always first; copy it to make more.', $heroSlides],
-        ['Image banners', 'Wide pictures shown in a strip under the hero. The henex.cn banners are here: hide the ones you do not want, or copy one as a start for your own.', $imageSlides],
+        ['Image banners', 'Wide pictures shown in the same homepage slider, after the hero slides (on computers and tablets; phones show only the hero slides). The henex.cn banners are here: hide the ones you do not want, or copy one as a start for your own.', $imageSlides],
     ] as [$heading, $hint, $list])
     <div class="mb-6">
         <h3 class="text-sm font-semibold text-gray-700">{{ $heading }}</h3>
