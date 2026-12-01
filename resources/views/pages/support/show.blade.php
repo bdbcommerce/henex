@@ -19,6 +19,22 @@
     <link rel="canonical" href="{{ request()->url() }}">
 @endsection
 
+@section('schema')
+<script type="application/ld+json">
+{!! json_encode([
+    '@context'      => 'https://schema.org',
+    '@type'         => 'TechArticle',
+    'headline'      => $article->title,
+    'description'   => Str::limit(trim(html_entity_decode(strip_tags($article->answer))), 300),
+    'inLanguage'    => app()->getLocale(),
+    'dateModified'  => $article->updated_at?->toIso8601String(),
+    'mainEntityOfPage' => request()->url(),
+    'about'         => ['@type' => 'Brand', 'name' => 'HENEX'],
+    'publisher'     => ['@type' => 'Organization', 'name' => 'Henex Uzbekistan', 'url' => url('/')],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
+</script>
+@endsection
+
 @section('content')
 <section class="bg-neutral-950 py-12 text-white">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">

@@ -45,8 +45,11 @@ Route::post('/set-locale/{locale}', [\App\Http\Controllers\LocaleController::cla
     ->where('locale', 'uz|ru|en')
     ->name('locale.set');
 
-// Sitemap
-Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
+// Crawler files. Apache serves the generated copies in public/ directly; these routes answer
+// only while a file has not been generated yet (Admin → SEO files, or `php artisan seo:generate`).
+Route::get('/{file}', \App\Http\Controllers\SitemapController::class)
+    ->where('file', 'sitemap\.xml|robots\.txt|llms\.txt|llms-full\.txt')
+    ->name('seo.file');
 
 // Icon set catalogue (design reference, local only)
 if (app()->environment('local')) {

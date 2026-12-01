@@ -19,6 +19,10 @@
 /node_modules
 /public/hot
 /public/storage
+/public/sitemap.xml
+/public/robots.txt
+/public/llms.txt
+/public/llms-full.txt
 /storage/app/public
 /storage/app/private
 /storage/*.key

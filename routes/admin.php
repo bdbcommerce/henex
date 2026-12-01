@@ -43,5 +43,6 @@ Route::middleware(['auth', 'role:super_admin|editor'])->group(function () {
 // Restricted: super_admin only
 Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::get('/settings', Admin\Settings\SettingsForm::class)->name('settings');
+    Route::get('/seo-files', Admin\Seo\SeoFilesPage::class)->name('seo-files');
     Route::get('/users', Admin\Users\UserIndex::class)->name('users.index');
 });

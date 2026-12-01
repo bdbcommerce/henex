@@ -66,6 +66,9 @@
                 <a href="{{ route('admin.settings') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.settings') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                     <x-admin.icon name="settings" class="w-[18px] h-[18px] shrink-0" /> Settings
                 </a>
+                <a href="{{ route('admin.seo-files') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.seo-files') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
+                    <x-admin.icon name="settings" class="w-[18px] h-[18px] shrink-0" /> SEO files
+                </a>
                 <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.users.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                     <x-admin.icon name="users" class="w-[18px] h-[18px] shrink-0" /> Users
                 </a>
