@@ -104,6 +104,16 @@ class AttributeSeeder extends Seeder
         $this->command?->info("Attributes seeded; {$assigned} product/attribute assignments added.");
     }
 
+    /** Models henex.cn lists in its "Industrial Hand-Held Scanner" group (from the scraped catalog). */
+    private function industrialSkus(): array
+    {
+        static $skus = null;
+
+        return $skus ??= collect(json_decode((string) @file_get_contents(database_path('seeders/data/henex-products.json')), true) ?: [])
+            ->filter(fn ($item) => str_contains((string) ($item['subcategory'] ?? ''), 'Industrial'))
+            ->pluck('name')->all();
+    }
+
     /** @return array<string, string[]> attribute slug => value keys */
     private function detect(Product $p): array
     {
@@ -142,7 +152,7 @@ class AttributeSeeder extends Seeder
         // Form factor (most specific first)
         $form = match (true) {
             $in('data-collectors') => 'pda',
-            $in('wearable-barcode-scanners') => 'wearable',
+            (bool) preg_match('/wearable/i', $name) => 'wearable',
             $in('barcode-scanner-modules') => preg_match('/fixed/i', $name) ? 'fixed' : 'module',
             $in('desktop-barcode-scanners') => 'desktop',
             (bool) preg_match('/pocket/i', $name) => 'pocket',
@@ -166,7 +176,7 @@ class AttributeSeeder extends Seeder
         $features = [];
         if ($has('/\bOCR\b/')) $features[] = 'ocr';
         if ($has('/\bDPM\b/')) $features[] = 'dpm';
-        if ($in('industrial-barcode-scanners') || preg_match('/industrial/i', $name)) $features[] = 'rugged';
+        if (preg_match('/industrial/i', $name) || in_array($p->sku, $this->industrialSkus(), true)) $features[] = 'rugged';
         if ($has('/\d(\.\d)?\s?m\s+drop|drop[- ]resist/i')) $features[] = 'drop';
         if ($has('/android/i')) $features[] = 'android';
 

@@ -76,13 +76,6 @@ class ProductSeeder extends Seeder
             );
 
             $categorySlugs = $this->categoryMap[$item['category']] ?? [];
-            $haystack = $subtitle . ' ' . ($item['subcategory'] ?? '');
-            if (Str::contains($haystack, 'Industrial')) {
-                $categorySlugs[] = 'industrial-barcode-scanners';
-            }
-            if (Str::contains($haystack, 'Wearable')) {
-                $categorySlugs[] = 'wearable-barcode-scanners';
-            }
             $categoryIds = collect($categorySlugs)
                 ->map(fn ($s) => $categories[$s]->id ?? null)
                 ->filter()

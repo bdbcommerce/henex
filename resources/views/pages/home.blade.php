@@ -66,7 +66,7 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
             @foreach($categories->where('products_count', '>', 0) as $category)
                 @php $cover = $categoryCovers->get($category->id); @endphp
                 <a href="{{ route('products.category', $category->slug) }}"
