@@ -16,6 +16,7 @@
     ])->values();
     $documents = $product->getMedia('documents');
 
+    $price       = $product->formattedPrice();
     $sitePhone   = settings('site_phone');
     $telHref     = $sitePhone ? 'tel:' . preg_replace('/[^\d+]/', '', $sitePhone) : null;
     $telegramUrl = settings('social_telegram');
@@ -48,12 +49,14 @@
     'category'    => $category?->getTranslation('name', $locale),
     'brand'       => ['@type' => 'Brand', 'name' => 'HENEX'],
     'additionalProperty' => $specs->map(fn ($s) => ['@type' => 'PropertyValue', 'name' => $s['key'], 'value' => $s['value']])->all(),
-    'offers'      => [
+    'offers'      => array_filter([
         '@type'        => 'Offer',
+        'price'        => $product->recommended_price,
+        'priceCurrency' => $product->recommended_price ? 'UZS' : null,
         'availability' => 'https://schema.org/InStoreOnly',
         'url'          => route('products.show', $product->slug),
         'seller'       => ['@type' => 'Organization', 'name' => 'Henex Uzbekistan'],
-    ],
+    ]),
 ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
 </script>
 @endsection
@@ -185,6 +188,14 @@
                         {{ __('site.product.view_all_specs') }} <x-site.icon name="arrow-right" class="h-4 w-4 rotate-90" />
                     </a>
                 @endif
+            @endif
+
+            @if($price)
+                <div class="mt-7">
+                    <p class="eyebrow !text-neutral-500">{{ __('site.product.recommended_price') }}</p>
+                    <p class="mt-1 font-mono text-3xl font-medium tracking-tight text-ink">{{ $price }}</p>
+                    <p class="mt-1 text-sm text-neutral-500">{{ __('site.product.price_note') }}</p>
+                </div>
             @endif
 
             {{-- Actions --}}

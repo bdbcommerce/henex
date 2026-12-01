@@ -19,6 +19,7 @@ class ProductForm extends Component
     public array $form = [
         'sku'               => '',
         'slug'              => '',
+        'recommended_price' => null,
         'is_active'         => true,
         'is_featured'       => false,
         'sort_order'        => 0,
@@ -49,7 +50,7 @@ class ProductForm extends Component
     {
         if ($product?->exists) {
             $this->product = $product;
-            $this->form = array_merge($this->form, $product->only(['sku', 'slug', 'is_active', 'is_featured', 'sort_order']));
+            $this->form = array_merge($this->form, $product->only(['sku', 'recommended_price', 'slug', 'is_active', 'is_featured', 'sort_order']));
             foreach (['name', 'short_description', 'description', 'meta_title', 'meta_description'] as $field) {
                 $this->form[$field] = $product->getTranslations($field);
             }
@@ -226,8 +227,10 @@ class ProductForm extends Component
         $this->validate([
             'form.name.uz' => 'required|min:2',
             'form.sku'     => 'nullable|unique:products,sku' . ($productId ? ",{$productId}" : ''),
+            'form.recommended_price' => 'nullable|integer|min:0',
             'newImages.*'  => 'nullable|image|max:4096',
         ], [
+            'form.recommended_price.integer' => 'Enter the price as a whole number, without spaces or symbols.',
             'form.name.uz.required' => 'Product name (Uzbek) is required.',
             'form.sku.unique'       => 'This SKU is already in use.',
         ]);
@@ -235,6 +238,7 @@ class ProductForm extends Component
         $this->product ??= new Product();
         $this->product->fill([
             'sku'         => $this->form['sku'] ?: null,
+            'recommended_price' => filled($this->form['recommended_price']) && (int) $this->form['recommended_price'] > 0 ? (int) $this->form['recommended_price'] : null,
             'is_active'   => $this->form['is_active'],
             'is_featured' => $this->form['is_featured'],
             'sort_order'  => $this->form['sort_order'],

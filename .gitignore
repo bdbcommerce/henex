@@ -26,6 +26,7 @@
 /vendor
 /database/seeders/media/*
 !/database/seeders/media/logo
+!/database/seeders/media/categories
 !/database/seeders/media/manuals
 !/database/seeders/media/setup-codes
 _ide_helper.php

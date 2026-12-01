@@ -33,7 +33,8 @@ class CategorySeeder extends Seeder
             $image = $data['image'] ?? null;
             unset($data['image']);
 
-            $category = Category::create($data);
+            // Re-runnable: an existing category keeps whatever was edited in the admin.
+            $category = Category::firstOrCreate(['slug' => $data['slug']], $data);
 
             if ($image) {
                 $this->attachSeedMedia($category, 'image', 'categories', $image, prefix: 'category-');

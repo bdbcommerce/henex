@@ -23,7 +23,10 @@ class HomeController extends Controller
             ->limit(8)
             ->get();
 
-        // One representative product photo per category (categories have no images of their own).
+        // Category cards show the category's own image when it has one…
+        SiteData::categories()->loadMissing('media');
+
+        // …and otherwise one representative product photo of that category.
         $coverIds = DB::table('category_product')
             ->join('products', 'products.id', '=', 'category_product.product_id')
             ->where('products.is_active', true)

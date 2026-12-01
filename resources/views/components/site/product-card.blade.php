@@ -6,6 +6,7 @@
     $short  = $product->getTranslation('short_description', $locale);
     $url    = route('products.show', $product->slug);
     $image  = $product->getFirstMediaUrl('gallery', 'thumb') ?: $product->getFirstMediaUrl('gallery');
+    $price  = $product->formattedPrice();
 
     // Up to three spec chips, one value per attribute, in attribute order (only when eager-loaded).
     $chips = $product->relationLoaded('attributeValues')
@@ -65,6 +66,13 @@
                     <li class="rounded-md bg-surface px-2 py-1 text-[11px] font-medium leading-none text-neutral-700">{{ $chip }}</li>
                 @endforeach
             </ul>
+        @endif
+
+        @if($price)
+            <p class="mt-3">
+                <span class="block text-[11px] font-medium uppercase tracking-wide text-neutral-500">{{ __('site.product.recommended_price') }}</span>
+                <span class="font-mono text-base font-semibold text-ink">{{ $price }}</span>
+            </p>
         @endif
 
         <div class="mt-auto flex items-center justify-between gap-3 pt-4">

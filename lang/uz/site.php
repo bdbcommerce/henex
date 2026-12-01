@@ -42,6 +42,9 @@ return [
     ],
 
     'product' => [
+        'recommended_price' => 'Tavsiya etilgan narx',
+        'currency'       => 'so\'m',
+        'price_note'     => 'Sotuvchilarda narx farq qilishi mumkin.',
         'description'    => 'Mahsulot tavsifi',
         'specifications' => 'Texnik xususiyatlari',
         'view_all_specs' => 'Barcha xususiyatlar',

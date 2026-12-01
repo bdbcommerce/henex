@@ -135,10 +135,13 @@
                 @php $cover = $categoryCovers->get($category->id); @endphp
                 <a href="{{ route('products.category', $category->slug) }}"
                    class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:border-ink">
-                    <div class="viewfinder aspect-[4/3] bg-surface">
-                        @if($coverUrl = $cover?->getFirstMediaUrl('gallery', 'thumb') ?: $cover?->getFirstMediaUrl('gallery'))
+                    <div class="viewfinder relative aspect-[16/9] overflow-hidden bg-surface">
+                        @if($categoryImage = $category->getFirstMediaUrl('image'))
+                            <img src="{{ $categoryImage }}" alt="" width="800" height="450" loading="lazy" decoding="async"
+                                 class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+                        @elseif($coverUrl = $cover?->getFirstMediaUrl('gallery', 'thumb') ?: $cover?->getFirstMediaUrl('gallery'))
                             <img src="{{ $coverUrl }}" alt="" width="400" height="400" loading="lazy" decoding="async"
-                                 class="h-full w-full object-contain p-5 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]">
+                                 class="absolute inset-0 h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]">
                         @else
                             <span class="flex h-full items-center justify-center text-neutral-300"><x-site.icon :name="$category->slug" class="h-10 w-10" /></span>
                         @endif

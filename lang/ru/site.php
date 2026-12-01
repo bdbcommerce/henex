@@ -42,6 +42,9 @@ return [
     ],
 
     'product' => [
+        'recommended_price' => 'Рекомендованная цена',
+        'currency'       => 'сум',
+        'price_note'     => 'Цены у реселлеров могут отличаться.',
         'description'    => 'Описание продукта',
         'specifications' => 'Технические характеристики',
         'view_all_specs' => 'Все характеристики',

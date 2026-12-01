@@ -42,6 +42,9 @@ return [
     ],
 
     'product' => [
+        'recommended_price' => 'Recommended price',
+        'currency'       => 'UZS',
+        'price_note'     => 'Reseller prices may differ.',
         'description'    => 'Product Description',
         'specifications' => 'Technical Specifications',
         'view_all_specs' => 'View all specifications',

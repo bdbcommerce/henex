@@ -24,9 +24,19 @@ class Product extends Model implements HasMedia
         return $this->sku ?: $this->firstTranslation('name');
     }
 
-    protected $fillable = ['sku', 'slug', 'is_featured', 'is_active', 'sort_order', 'name', 'short_description', 'description', 'meta_title', 'meta_description'];
-    protected $casts = ['is_featured' => 'boolean', 'is_active' => 'boolean'];
+    protected $fillable = ['sku', 'recommended_price', 'slug', 'is_featured', 'is_active', 'sort_order', 'name', 'short_description', 'description', 'meta_title', 'meta_description'];
+    protected $casts = ['is_featured' => 'boolean', 'is_active' => 'boolean', 'recommended_price' => 'integer'];
     public array $translatable = ['name', 'short_description', 'description', 'meta_title', 'meta_description'];
+
+    /** Recommended price as shown on the site, e.g. "1 250 000 so'm"; null when no price is set. */
+    public function formattedPrice(): ?string
+    {
+        if (! $this->recommended_price) {
+            return null;
+        }
+
+        return number_format($this->recommended_price, 0, '.', " ") . " " . __('site.product.currency');
+    }
 
     public function scopeActive($query)
     {

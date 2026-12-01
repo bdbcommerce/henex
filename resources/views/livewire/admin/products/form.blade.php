@@ -19,6 +19,11 @@
                     <label class="block text-xs font-semibold text-gray-500 mb-1">Sort Order</label>
                     <input type="number" wire:model="form.sort_order" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Recommended price (so'm)</label>
+                    <input type="number" min="0" step="1" wire:model="form.recommended_price" placeholder="Leave empty to hide" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">
+                    @error('form.recommended_price') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
             </div>
             <div class="flex items-center gap-6 mt-4">
                 <label class="flex items-center gap-2 text-sm cursor-pointer">
