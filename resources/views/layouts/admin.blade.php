@@ -24,31 +24,48 @@
             <span class="text-brand font-bold text-lg tracking-tight">HENEX</span>
             <span class="text-gray-500 text-xs">Admin</span>
         </div>
+        {{-- Route::has(): with a stale route cache, hide a new link rather than break every admin page, including "Rebuild caches" --}}
         <nav class="flex-1 py-4 px-3 space-y-0.5 text-sm overflow-y-auto">
+            @if(Route::has('admin.dashboard'))
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.dashboard') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                 <x-admin.icon name="dashboard" class="w-[18px] h-[18px] shrink-0" /> Dashboard
             </a>
+            @endif
+            @if(Route::has('admin.products.index'))
             <a href="{{ route('admin.products.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.products.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                 <x-admin.icon name="products" class="w-[18px] h-[18px] shrink-0" /> Products
             </a>
+            @endif
+            @if(Route::has('admin.categories.index'))
             <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.categories.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                 <x-admin.icon name="categories" class="w-[18px] h-[18px] shrink-0" /> Categories
             </a>
+            @endif
+            @if(Route::has('admin.attributes.index'))
             <a href="{{ route('admin.attributes.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.attributes.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                 <x-admin.icon name="attributes" class="w-[18px] h-[18px] shrink-0" /> Attributes
             </a>
+            @endif
+            @if(Route::has('admin.resellers.index'))
             <a href="{{ route('admin.resellers.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.resellers.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                 <x-admin.icon name="resellers" class="w-[18px] h-[18px] shrink-0" /> Resellers
             </a>
+            @endif
+            @if(Route::has('admin.articles.index'))
             <a href="{{ route('admin.articles.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.articles.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                 <x-admin.icon name="articles" class="w-[18px] h-[18px] shrink-0" /> Articles
             </a>
+            @endif
+            @if(Route::has('admin.slides.index'))
             <a href="{{ route('admin.slides.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.slides.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                 <x-admin.icon name="slides" class="w-[18px] h-[18px] shrink-0" /> Slides
             </a>
+            @endif
+            @if(Route::has('admin.inquiries.index'))
             <a href="{{ route('admin.inquiries.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.inquiries.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                 <x-admin.icon name="inquiries" class="w-[18px] h-[18px] shrink-0" /> Inquiries
             </a>
+            @endif
             <div class="pt-3 mt-3 border-t border-white/10 space-y-0.5">
                 <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">Telegram bot</div>
                 @foreach([
@@ -56,22 +73,30 @@
                     ['admin.knowledge.index', 'admin.knowledge.*', 'knowledge', 'Knowledge Base'],
                     ['admin.industries.index', 'admin.industries.*', 'industries', 'Industries'],
                 ] as [$route, $pattern, $icon, $label])
+                @if(Route::has($route))
                 <a href="{{ route($route) }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs($pattern) ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                     <x-admin.icon :name="$icon" class="w-[18px] h-[18px] shrink-0" /> {{ $label }}
                 </a>
+                @endif
                 @endforeach
             </div>
             @role('super_admin')
             <div class="pt-3 mt-3 border-t border-white/10 space-y-0.5">
+                @if(Route::has('admin.settings'))
                 <a href="{{ route('admin.settings') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.settings') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                     <x-admin.icon name="settings" class="w-[18px] h-[18px] shrink-0" /> Settings
                 </a>
+                @endif
+                @if(Route::has('admin.seo-files'))
                 <a href="{{ route('admin.seo-files') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.seo-files') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                     <x-admin.icon name="settings" class="w-[18px] h-[18px] shrink-0" /> SEO files
                 </a>
+                @endif
+                @if(Route::has('admin.users.index'))
                 <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 pl-3 pr-3 py-2 rounded-lg border-l-2 transition {{ request()->routeIs('admin.users.*') ? 'border-brand bg-white/10 text-white font-medium' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5' }}">
                     <x-admin.icon name="users" class="w-[18px] h-[18px] shrink-0" /> Users
                 </a>
+                @endif
             </div>
             @endrole
         </nav>
