@@ -62,8 +62,8 @@
                     {{ parse_url($reseller->website, PHP_URL_HOST) }}
                 </a>
                 @endif
-                @if($reseller->latitude && $reseller->longitude)
-                <a href="https://yandex.uz/maps/?pt={{ $reseller->longitude }},{{ $reseller->latitude }}&z=16&l=map" target="_blank" rel="noopener"
+                @if($mapLink = $reseller->mapLink())
+                <a href="{{ $mapLink }}" target="_blank" rel="noopener"
                    class="text-xs text-gray-400 hover:text-brand transition">
                     🗺 {{ __('site.resellers.open_map') }}
                 </a>

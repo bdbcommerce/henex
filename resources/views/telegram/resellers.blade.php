@@ -30,8 +30,8 @@
                         @if($addr = $r->getTranslation('address', $l))<div class="hint text-xs mt-1">{{ $addr }}</div>@endif
                         <div class="flex flex-wrap gap-3 mt-2 text-xs font-medium">
                             @if($r->phone)<a href="tel:{{ preg_replace('/[^\d+]/', '', $r->phone) }}" class="link">📞 {{ $r->phone }}</a>@endif
-                            @if($r->latitude && $r->longitude)
-                                <a href="https://yandex.uz/maps/?pt={{ $r->longitude }},{{ $r->latitude }}&z=16&l=map" target="_blank" class="link">🗺 {{ __('bot.webapp.map') }}</a>
+                            @if($mapLink = $r->mapLink())
+                                <a href="{{ $mapLink }}" target="_blank" class="link">🗺 {{ __('bot.webapp.map') }}</a>
                             @endif
                             @if($r->website)<a href="{{ $r->website }}" target="_blank" class="link">🌐 {{ __('bot.webapp.website') }}</a>@endif
                         </div>
