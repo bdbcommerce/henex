@@ -71,9 +71,6 @@
                     <x-site.icon name="mail" class="h-3.5 w-3.5 text-brand" />{{ $siteEmail }}
                 </a>
             @endif
-            <span class="hidden items-center gap-1.5 text-neutral-400 md:flex">
-                <x-site.icon name="clock" class="h-3.5 w-3.5" />{{ settings('working_hours', __('site.contact.working_hours_default')) }}
-            </span>
         </div>
 
         {{-- Locale switcher --}}
@@ -332,7 +329,6 @@
                     @if($address = settings('address_' . $locale))
                         <li class="flex gap-2.5"><x-site.icon name="pin" class="mt-0.5 h-4 w-4 text-brand" /><span>{{ $address }}</span></li>
                     @endif
-                    <li class="flex items-center gap-2.5"><x-site.icon name="clock" class="h-4 w-4 text-brand" />{{ settings('working_hours', __('site.contact.working_hours_default')) }}</li>
                 </ul>
                 <a href="{{ route('contact') }}" class="btn btn-primary mt-6">{{ __('site.cta.request_quote') }}</a>
             </div>

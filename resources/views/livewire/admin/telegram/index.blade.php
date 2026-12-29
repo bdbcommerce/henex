@@ -39,7 +39,7 @@
                     @endif
                     <p><span class="text-gray-500">AI answers:</span>
                         @if($aiEnabled)<span class="text-green-700">on ({{ \App\Support\Integrations::aiModel() }})</span>
-                        @else<span class="text-amber-600">off — add a Claude API key in Settings → Integrations (keyword search only)</span>@endif
+                        @else<span class="text-amber-600">off — add ANTHROPIC_API_KEY to .env (keyword search only)</span>@endif
                     </p>
                 </div>
                 @role('super_admin')

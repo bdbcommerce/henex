@@ -11,7 +11,7 @@ class SettingsForm extends Component
 
     public const KEYS = [
         // Contacts
-        'site_phone', 'site_phone2', 'site_email', 'working_hours',
+        'site_phone', 'site_phone2', 'site_email',
         'address_uz', 'address_ru', 'address_en',
         // Social / messaging
         'social_telegram', 'social_whatsapp', 'social_instagram', 'social_youtube',

@@ -25,6 +25,10 @@
         @endforeach
     </div>
 
+    @if($pins)
+        @include('livewire.frontend.partials.reseller-map')
+    @endif
+
     {{-- Results --}}
     @if($resellers->isEmpty())
     <div class="text-center py-16 bg-white rounded-2xl border border-gray-200">

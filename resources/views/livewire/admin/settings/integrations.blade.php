@@ -1,31 +1,29 @@
 {{-- Claude API + Telegram bot credentials (App\Livewire\Admin\Settings\ManagesIntegrations). --}}
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-6">
     <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Integrations</h3>
-    <p class="text-xs text-gray-500 mt-1 mb-5">Keys and tokens are stored encrypted and are never shown again. To change one, type the new value and save.</p>
+    <p class="text-xs text-gray-500 mt-1 mb-5">The Claude API key is set in the .env file. The Telegram token is stored encrypted and never shown again; to change it, type the new value and save.</p>
 
     {{-- ── AI assistant ── --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6">
         <div>
             <h4 class="text-sm font-semibold text-neutral-950 mb-3">AI assistant (Claude API)</h4>
 
-            <label class="block text-xs font-semibold text-gray-500 mb-1">Claude API key</label>
-            <input type="password" wire:model="aiKeyInput" autocomplete="new-password"
-                   placeholder="{{ $integration['ai_key_mask'] ? 'Key is set — type a new one to replace it' : 'sk-ant-…' }}"
-                   class="w-full rounded-lg border-gray-300 text-sm font-mono focus:border-brand focus:ring-brand">
-            @error('aiKeyInput') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-            <p class="text-xs mt-1 {{ $integration['ai_key_mask'] ? 'text-green-700' : 'text-amber-600' }}">
+            <p class="block text-xs font-semibold text-gray-500 mb-1">Claude API key</p>
+            <p class="text-xs {{ $integration['ai_key_mask'] ? 'text-green-700' : 'text-amber-600' }}">
                 @if($integration['ai_key_mask'])
-                    Current key: <span class="font-mono">{{ $integration['ai_key_mask'] }}</span>
-                    ({{ $integration['ai_key_source'] === 'env' ? 'from the .env file' : 'saved here' }})
-                    @if($integration['ai_key_source'] === 'admin')
-                        <button type="button" wire:click="removeAiKey" wire:confirm="Remove the Claude API key? The chat and AI answers switch off."
-                                class="ml-1 text-red-500 underline hover:text-red-700">Remove</button>
-                    @endif
+                    Set in .env: <span class="font-mono">{{ $integration['ai_key_mask'] }}</span>
                 @else
-                    No key set. The website chat is hidden and the Telegram bot answers by keyword search only.
-                    Create a key at console.anthropic.com → API keys.
+                    Not set. The website chat is hidden and the Telegram bot answers by keyword search only.
+                    Add ANTHROPIC_API_KEY to the .env file, then rebuild the caches.
                 @endif
             </p>
+            @if($integration['ai_key_old_stored'])
+                <p class="text-xs text-amber-600 mt-1">
+                    An old key is still saved in the database. It is no longer used.
+                    <button type="button" wire:click="removeOldAiKey" wire:confirm="Delete the old Claude API key from the database?"
+                            class="ml-1 text-red-500 underline hover:text-red-700">Delete it</button>
+                </p>
+            @endif
 
             <label class="block text-xs font-semibold text-gray-500 mb-1 mt-4">Model</label>
             <select wire:model="integrations.ai_model" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">

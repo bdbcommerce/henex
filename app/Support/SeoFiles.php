@@ -213,7 +213,6 @@ class SeoFiles
             $phone !== '' ? "Phone: {$phone}" : null,
             settings('site_email') ? 'E-mail: ' . settings('site_email') : null,
             settings('address_en') ? 'Address: ' . settings('address_en') : null,
-            settings('working_hours') ? 'Working hours: ' . settings('working_hours') : null,
             'Warranty: ' . trans('site.why.warranty_desc', [], 'en'),
             'Delivery: ' . trans('site.why.delivery_desc', [], 'en'),
             '',

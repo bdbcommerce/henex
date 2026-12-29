@@ -7,7 +7,7 @@
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
             <h3 class="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wide">Contacts</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                @foreach(['site_phone' => 'Phone (primary)', 'site_phone2' => 'Phone (secondary)', 'site_email' => 'Email', 'working_hours' => 'Working Hours'] as $key => $label)
+                @foreach(['site_phone' => 'Phone (primary)', 'site_phone2' => 'Phone (secondary)', 'site_email' => 'Email'] as $key => $label)
                 <div>
                     <label class="block text-xs font-semibold text-gray-500 mb-1">{{ $label }}</label>
                     <input type="text" wire:model="settings.{{ $key }}"

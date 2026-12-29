@@ -43,8 +43,8 @@ return [
         'admin_chat_id'  => env('TELEGRAM_ADMIN_CHAT_ID'),   // inquiry notifications
     ],
 
-    // Claude API for the website chat and the Telegram bot. The key is normally entered in
-    // Admin → Settings → Integrations (stored encrypted); these are only the .env fallbacks.
+    // Claude API for the website chat and the Telegram bot. The key is set in .env only; the model
+    // chosen in Admin → Settings → Integrations wins over ANTHROPIC_MODEL.
     'anthropic' => [
         'api_key' => env('ANTHROPIC_API_KEY'),
         'model'   => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
@@ -60,6 +60,10 @@ return [
 
     'mcp' => [
         'token' => env('MCP_TOKEN'),                         // bearer token for /mcp (empty = endpoint disabled)
+    ],
+
+    'yandex_maps' => [
+        'key' => env('YANDEX_MAPS_KEY'),                     // reseller map (empty = no map, only the list)
     ],
 
     'inquiries' => [

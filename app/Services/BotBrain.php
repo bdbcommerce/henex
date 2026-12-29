@@ -206,7 +206,6 @@ TXT;
                 'Site address: ' . rtrim(config('app.url'), '/'),
                 'Head office phone: ' . (implode(', ', array_filter([settings('site_phone'), settings('site_phone2')])) ?: 'not listed'),
                 settings('site_email') ? 'E-mail: ' . settings('site_email') : null,
-                settings('working_hours') ? 'Working hours: ' . settings('working_hours') : null,
                 settings('address_en') ? 'Address: ' . settings('address_en') : null,
                 settings('social_telegram') ? 'Telegram: ' . settings('social_telegram') : null,
                 'Warranty: ' . trans('site.why.warranty_desc', [], 'en'),

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Claude API client for the Henex bots (website chat and Telegram).
- * Key and model come from Admin → Settings → Integrations (see App\Support\Integrations).
+ * The key comes from .env, the model from Admin → Settings → Integrations (see App\Support\Integrations).
  */
 class AiAssistant
 {
@@ -81,7 +81,7 @@ class AiAssistant
                 $messages[] = ['role' => 'user', 'content' => $results];
             }
         } catch (AuthenticationException $e) {
-            return $this->fail('The Claude API key was rejected. Check it in Admin → Settings.', $e);
+            return $this->fail('The Claude API key was rejected. Check ANTHROPIC_API_KEY in .env.', $e);
         } catch (RateLimitException $e) {
             return $this->fail('Claude API rate limit reached. Try again in a moment.', $e);
         } catch (APIStatusException $e) {

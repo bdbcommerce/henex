@@ -11,11 +11,12 @@ use Illuminate\Support\Str;
  * Credentials and options of the outside services (Claude API, Telegram bot), set in
  * Admin → Settings → Integrations. Secrets are stored encrypted with APP_KEY and are
  * never sent back to the browser. A value from .env is used while nothing is saved.
+ * Exception: the Claude API key comes from .env only.
  */
 class Integrations
 {
     /** Setting keys that hold a secret (stored encrypted). */
-    public const SECRETS = ['ai_api_key', 'telegram_bot_token', 'telegram_webhook_secret'];
+    public const SECRETS = ['telegram_bot_token', 'telegram_webhook_secret'];
 
     public const DEFAULT_AI_MODEL = 'claude-haiku-5-5';
 
@@ -68,9 +69,10 @@ class Integrations
 
     // ── Claude API ──────────────────────────────────────────────────────────
 
+    /** From .env only (ANTHROPIC_API_KEY), never stored in the database. */
     public static function aiKey(): ?string
     {
-        return self::get('ai_api_key', config('services.anthropic.api_key'));
+        return config('services.anthropic.api_key') ?: null;
     }
 
     public static function aiModel(): string

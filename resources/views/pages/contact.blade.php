@@ -46,7 +46,6 @@
                         {{ settings('site_phone2') }}
                     </a>
                     @endif
-                    <p class="text-gray-400 text-sm mt-2">{{ settings('working_hours', __('site.contact.working_hours_default')) }}</p>
                 </div>
 
                 {{-- Email --}}

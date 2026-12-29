@@ -7,16 +7,13 @@ use App\Support\Integrations;
 use App\Telegram\BotSetup;
 
 /**
- * Claude API and Telegram bot credentials on the Settings page (super_admin only).
+ * Claude options and Telegram bot credentials on the Settings page (super_admin only).
  *
- * Secrets are write-only: the inputs start empty, a typed value replaces the stored one,
+ * The Claude API key is set in .env only; the page just shows whether it is there. Telegram secrets are write-only: the inputs start empty, a typed value replaces the stored one,
  * and the stored secret is never put into a public property (those reach the browser).
  */
 trait ManagesIntegrations
 {
-    /** New Claude API key typed by the admin; empty = keep the stored one. */
-    public string $aiKeyInput = '';
-
     /** New Telegram bot token typed by the admin; empty = keep the stored one. */
     public string $telegramTokenInput = '';
 
@@ -43,21 +40,16 @@ trait ManagesIntegrations
     public function saveIntegrations(): void
     {
         $this->validate([
-            'aiKeyInput'                          => 'nullable|string|min:20|max:300',
             'telegramTokenInput'                  => ['nullable', 'string', 'regex:/^\d{6,12}:[A-Za-z0-9_-]{30,}$/'],
             'integrations.ai_model'               => 'required|in:' . implode(',', array_keys(Integrations::AI_MODELS)),
             'integrations.telegram_admin_chat_id' => ['nullable', 'regex:/^-?\d{4,20}$/'],
             'integrations.telegram_webapp_url'    => 'nullable|url|starts_with:https://',
         ], [
-            'aiKeyInput.min'                            => 'That does not look like a Claude API key.',
             'telegramTokenInput.regex'                  => 'A bot token looks like 123456789:AA… (copy it from @BotFather).',
             'integrations.telegram_admin_chat_id.regex' => 'The chat ID is a number (group IDs start with a minus).',
             'integrations.telegram_webapp_url.*'        => 'Enter the public site address starting with https://',
         ]);
 
-        if (trim($this->aiKeyInput) !== '') {
-            Integrations::set('ai_api_key', $this->aiKeyInput);
-        }
         if (trim($this->telegramTokenInput) !== '') {
             Integrations::set('telegram_bot_token', $this->telegramTokenInput);
         }
@@ -66,7 +58,6 @@ trait ManagesIntegrations
         Integrations::set('telegram_admin_chat_id', $this->integrations['telegram_admin_chat_id']);
         Integrations::set('telegram_webapp_url', rtrim((string) $this->integrations['telegram_webapp_url'], '/'));
 
-        $this->aiKeyInput = '';
         $this->telegramTokenInput = '';
     }
 
@@ -77,11 +68,12 @@ trait ManagesIntegrations
         $this->dispatch('toast', message: 'Integration settings saved.', type: 'success');
     }
 
-    public function removeAiKey(): void
+    /** Delete a key saved here before keys moved to .env (it is no longer used). */
+    public function removeOldAiKey(): void
     {
         Integrations::set('ai_api_key', null);
         $this->integrationResult = [];
-        $this->dispatch('toast', message: 'Claude API key removed.', type: 'success');
+        $this->dispatch('toast', message: 'Old Claude API key deleted from the database.', type: 'success');
     }
 
     public function removeTelegramToken(): void
@@ -91,7 +83,7 @@ trait ManagesIntegrations
         $this->dispatch('toast', message: 'Telegram bot token removed. The bot stops answering until a new one is set.', type: 'success');
     }
 
-    /** Save, then make one small request to Claude with the stored key and model. */
+    /** Save, then make one small request to Claude with the .env key and the chosen model. */
     public function testAi(): void
     {
         $this->saveIntegrations();
@@ -125,7 +117,7 @@ trait ManagesIntegrations
 
         return [
             'ai_key_mask'         => Integrations::mask(Integrations::aiKey()),
-            'ai_key_source'       => $stored('ai_api_key') ? 'admin' : (Integrations::aiKey() ? 'env' : null),
+            'ai_key_old_stored'   => $stored('ai_api_key'),
             'telegram_mask'       => Integrations::mask(Integrations::telegramToken()),
             'telegram_source'     => $stored('telegram_bot_token') ? 'admin' : (Integrations::telegramToken() ? 'env' : null),
             'webhook_url'         => Integrations::telegramBaseUrl() . route('telegram.webhook', absolute: false),

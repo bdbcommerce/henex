@@ -9,7 +9,7 @@
         <tbody class="divide-y divide-gray-100">
             @forelse($resellers as $r)
             <tr class="hover:bg-gray-50">
-                <td class="px-4 py-3 font-semibold">{{ $r->name }}</td>
+                <td class="px-4 py-3 font-semibold">{{ $r->name }}@unless($r->latitude && $r->longitude)<span class="block text-xs font-medium text-amber-600">No map pin: add coordinates</span>@endunless</td>
                 <td class="px-4 py-3">{{ $r->region?->getTranslation('name','en') }}</td>
                 <td class="px-4 py-3"><span class="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full">{{ $r->type }}</span></td>
                 <td class="px-4 py-3 text-gray-500">{{ $r->phone }}</td>
