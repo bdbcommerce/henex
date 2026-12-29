@@ -17,10 +17,6 @@ class SettingsForm extends Component
         'social_telegram', 'social_whatsapp', 'social_instagram', 'social_youtube',
         // Integrations
         'yandex_map_embed',
-        // Analytics
-        'analytics_ga4_id', 'analytics_yandex_id',
-        // Search console verification
-        'google_verification', 'yandex_verification',
     ];
     public function boot(): void
     {
@@ -35,19 +31,6 @@ class SettingsForm extends Component
     }
     public function save(): void
     {
-        // These values are printed inside <script> or <meta> tags on every public page.
-        $this->validate([
-            'settings.analytics_ga4_id'    => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/'],
-            'settings.analytics_yandex_id' => ['nullable', 'regex:/^\d{4,12}$/'],
-            'settings.google_verification' => ['nullable', 'regex:/^[A-Za-z0-9_-]{1,100}$/'],
-            'settings.yandex_verification' => ['nullable', 'regex:/^[A-Za-z0-9_-]{1,100}$/'],
-        ], [
-            'settings.analytics_ga4_id.regex'    => 'A GA4 ID looks like G-XXXXXXXXXX.',
-            'settings.analytics_yandex_id.regex' => 'A Yandex Metrica ID is a number.',
-            'settings.google_verification.regex' => 'Paste only the verification code, not the whole tag.',
-            'settings.yandex_verification.regex' => 'Paste only the verification code, not the whole tag.',
-        ]);
-
         foreach ($this->keys as $key) {
             Setting::updateOrCreate(['key' => $key], ['value' => $this->settings[$key] ?? '']);
             cache()->forget("setting_{$key}");
@@ -85,8 +68,20 @@ class SettingsForm extends Component
         ];
     }
 
+    /** SEO keys come from .env (config/seo.php); the page only shows which are set. */
+    private function seoKeys(): array
+    {
+        return [
+            'GOOGLE_ANALYTICS_ID'      => config('seo.google_analytics_id'),
+            'YANDEX_METRICA_ID'        => config('seo.yandex_metrica_id'),
+            'GOOGLE_SITE_VERIFICATION' => config('seo.google_verification'),
+            'YANDEX_VERIFICATION'      => config('seo.yandex_verification'),
+            'BING_VERIFICATION'        => config('seo.bing_verification'),
+        ];
+    }
+
     public function render()
     {
-        return view('livewire.admin.settings.form', ['checks' => $this->performanceChecks(), 'integration' => $this->integrationStatus()])->layout('layouts.admin');
+        return view('livewire.admin.settings.form', ['checks' => $this->performanceChecks(), 'integration' => $this->integrationStatus(), 'seoKeys' => $this->seoKeys()])->layout('layouts.admin');
     }
 }

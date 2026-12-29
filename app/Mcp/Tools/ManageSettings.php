@@ -11,7 +11,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 
-#[Description('Read site settings (contacts, social links, analytics IDs, verification codes), or update some of them by passing "set". Only the keys shown in the admin Settings page are allowed.')]
+#[Description('Read site settings (contacts, social links, map embed), or update some of them by passing "set". Only the keys shown in the admin Settings page are allowed.')]
 class ManageSettings extends Tool
 {
     public function handle(Request $request): Response

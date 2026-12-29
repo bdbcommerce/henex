@@ -6,15 +6,19 @@
 
 <!-- Hreflang links are added by AppHttpMiddlewareSetLocaleFromUrl -->
 
-@if(settings('google_verification'))
-<meta name="google-site-verification" content="{{ settings('google_verification') }}">
+@if($code = config('seo.google_verification'))
+<meta name="google-site-verification" content="{{ $code }}">
 @endif
 
-@if(settings('yandex_verification'))
-<meta name="yandex-verification" content="{{ settings('yandex_verification') }}">
+@if($code = config('seo.yandex_verification'))
+<meta name="yandex-verification" content="{{ $code }}">
 @endif
 
-@if($ga4 = settings('analytics_ga4_id'))
+@if($code = config('seo.bing_verification'))
+<meta name="msvalidate.01" content="{{ $code }}">
+@endif
+
+@if($ga4 = config('seo.google_analytics_id'))
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4 }}"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -24,7 +28,7 @@
 </script>
 @endif
 
-@if($ym = settings('analytics_yandex_id'))
+@if($ym = config('seo.yandex_metrica_id'))
 <script type="text/javascript">
   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
   m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})

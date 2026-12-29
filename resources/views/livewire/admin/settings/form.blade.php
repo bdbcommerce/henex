@@ -42,44 +42,18 @@
             </div>
         </div>
 
-        {{-- Analytics --}}
+        {{-- Analytics & search consoles (read-only: set in .env) --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-            <h3 class="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wide">Analytics</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-500 mb-1">Google Analytics 4 ID</label>
-                    <input type="text" wire:model="settings.analytics_ga4_id"
-                           placeholder="G-XXXXXXXXXX"
-                           class="w-full rounded-lg border-gray-300 text-sm font-mono focus:border-brand focus:ring-brand">
-                    <p class="text-xs text-gray-400 mt-1">Leave blank to disable GA4 tracking.</p>
+            <h3 class="text-sm font-semibold text-gray-700 mb-1 uppercase tracking-wide">Analytics &amp; Search Consoles</h3>
+            <p class="text-xs text-gray-400 mb-4">Set in the .env file. If the config is cached, rebuild the caches after a change.</p>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                @foreach($seoKeys as $name => $value)
+                <div class="flex items-center justify-between gap-3 min-w-0">
+                    <dt class="font-mono text-xs text-gray-500">{{ $name }}</dt>
+                    <dd class="font-mono text-xs truncate {{ $value ? 'text-gray-900' : 'text-gray-400' }}">{{ $value ?: 'not set' }}</dd>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-500 mb-1">Yandex Metrica Counter ID</label>
-                    <input type="text" wire:model="settings.analytics_yandex_id"
-                           placeholder="12345678"
-                           class="w-full rounded-lg border-gray-300 text-sm font-mono focus:border-brand focus:ring-brand">
-                    <p class="text-xs text-gray-400 mt-1">Numeric ID only. Leave blank to disable.</p>
-                </div>
-            </div>
-        </div>
-
-        {{-- Search Console Verification --}}
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-            <h3 class="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wide">Search Console Verification</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-500 mb-1">Google Verification Code</label>
-                    <input type="text" wire:model="settings.google_verification"
-                           placeholder="e.g. abc123xyz..."
-                           class="w-full rounded-lg border-gray-300 text-sm font-mono focus:border-brand focus:ring-brand">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-500 mb-1">Yandex Verification Code</label>
-                    <input type="text" wire:model="settings.yandex_verification"
-                           placeholder="e.g. abc123xyz..."
-                           class="w-full rounded-lg border-gray-300 text-sm font-mono focus:border-brand focus:ring-brand">
-                </div>
-            </div>
+                @endforeach
+            </dl>
         </div>
 
         {{-- Maps --}}
